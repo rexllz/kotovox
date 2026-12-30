@@ -1,0 +1,20 @@
+[package]
+name = "kotovox-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description.workspace = true
+
+[[bin]]
+name = "kotovox"
+path = "src/main.rs"
+# The fcitx cdylib owns the kotovox rustdoc path. CLI usage lives in --help.
+doc = false
+
+[dependencies]
+kotovox-core.workspace = true
+kotovox-lm.workspace = true
+
+[lints]
+workspace = true

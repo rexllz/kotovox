@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b20">
+  <meta name="description" content="Typing and offline dictation in one Linux input method for Fcitx 5 — sharing one vocabulary, one language model, and two-way learning on your CPU.">
+  <title>Kotovox · Typing &amp; offline voice that learn together</title>
+  <link rel="canonical" href="https://rexllz.github.io/kotovox/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://rexllz.github.io/kotovox/">
+  <meta property="og:title" content="Kotovox · Typing &amp; offline voice that learn together">
+  <meta property="og:description" content="Typing and offline dictation in one Linux input method for Fcitx 5 — sharing one vocabulary, one language model, and two-way learning on your CPU.">
+  <meta property="og:image" content="https://rexllz.github.io/kotovox/preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Kotovox for Fcitx 5 · Pinyin, English and offline dictation">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="en" href="https://rexllz.github.io/kotovox/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://rexllz.github.io/kotovox/zh.html">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#demo">Skip to examples</a>
+<header>
+  <a class="brand" href="index.html"><img src="logo.svg" alt="" width="44" height="44">Kotovox</a>
+  <nav>
+    <a href="#loop">Two-way learning</a>
+    <a href="#features">Features</a>
+    <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.md">Guide</a>
+    <a href="zh.html" lang="zh-Hans" hreflang="zh-Hans">简体中文</a>
+    <a href="https://github.com/rexllz/kotovox">GitHub ↗</a>
+  </nav>
+</header>
+<main>
+  <div class="hero">
+    <section class="intro">
+      <div class="eyebrow"><span>Developer preview</span> Linux · Fcitx 5</div>
+      <h1>Type or speak.<br><em>Both learn, offline.</em></h1>
+      <p>One Linux input method for Pinyin, English and offline dictation. Type normally or hold <kbd>Right Alt</kbd> to speak in the same box — names you type help dictation, and words you fix in place can help both.</p>
+      <div class="actions">
+        <a class="button" href="#install">Install on Linux ↓</a>
+        <a href="#measurements">See benchmarks</a>
+      </div>
+    </section>
+    <div class="showcase">
+      <fieldset id="demo" tabindex="-1">
+        <legend>Choose an input example</legend>
+        <div class="modes">
+          <input type="radio" id="typing" name="mode" aria-controls="show-typing" checked><label for="typing">Typing</label>
+          <input type="radio" id="names" name="mode" aria-controls="show-names"><label for="names">Context</label>
+          <input type="radio" id="voice" name="mode" aria-controls="show-voice"><label for="voice">Dictation</label>
+        </div>
+        <fieldset class="examples" id="show-typing" aria-live="polite">
+          <legend>Typing · Choose an example</legend>
+          <div class="choices">
+            <input type="radio" id="mixed" name="typing-sample" aria-controls="show-mixed" checked><label for="mixed">Mixed text</label>
+            <input type="radio" id="typo" name="typing-sample" aria-controls="show-typo"><label for="typo">Typo</label>
+            <input type="radio" id="city" name="typing-sample" aria-controls="show-city"><label for="city">Syllables</label>
+          </div>
+          <figure id="show-mixed">
+            <div class="display">
+              <small>Keystrokes</small>
+              <code>zhege<em>function</em>youwenti</code>
+              <div class="press"><kbd>Space ↓</kbd></div>
+              <small>First candidate</small>
+              <div class="result" lang="zh-Hans">这个<em>function</em>有问题</div>
+            </div>
+            <figcaption>Kotovox keeps the English word and converts the Pinyin on either side.</figcaption>
+          </figure>
+          <figure id="show-typo">
+            <div class="display">
+              <small>Keystrokes</small>
+              <code>ni<em>ah</em>o</code>
+              <div class="press"><kbd>Space ↓</kbd></div>
+              <small>First candidate</small>
+              <div class="result" lang="zh-Hans">你<em>好</em></div>
+            </div>
+            <figcaption>Even with two letters swapped, 你好 can still be the first choice.</figcaption>
+          </figure>
+          <figure id="show-city">
+            <div class="display">
+              <small>Keystrokes</small>
+              <code>woxiangquxi<em>'</em>an</code>
+              <div class="press"><kbd>Space ↓</kbd></div>
+              <small>First candidate</small>
+              <div class="result" lang="zh-Hans">我想去<em>西安</em></div>
+            </div>
+            <figcaption>The apostrophe marks the syllable break between xi and an.</figcaption>
+          </figure>
+        </fieldset>
+        <fieldset class="examples" id="show-names" aria-live="polite">
+          <legend>Context · Choose an example</legend>
+          <div class="choices">
+            <input type="radio" id="known" name="names-sample" aria-controls="show-known" checked><label for="known">After AxonPing</label>
+            <input type="radio" id="empty" name="names-sample" aria-controls="show-empty"><label for="empty">Empty field</label>
+          </div>
+          <figure id="show-known">
+            <div class="display">
+              <small>Keystrokes</small>
+              <code>dakai<em>axonping</em></code>
+              <div class="press"><kbd>Space ↓</kbd></div>
+              <small>First candidate</small>
+              <div class="result" lang="zh-Hans">打开<em>AxonPing</em></div>
+            </div>
+            <figcaption>With “现在我们使用 AxonPing，” before the cursor, the capitals carry over.</figcaption>
+          </figure>
+          <figure id="show-empty">
+            <div class="display">
+              <small>Keystrokes</small>
+              <code>dakai<em>axonping</em></code>
+              <div class="press"><kbd>Space ↓</kbd></div>
+              <small>First candidate</small>
+              <div class="result" lang="zh-Hans">打开<em>阿信平</em></div>
+            </div>
+            <figcaption>Same keys, empty field. Without a saved spelling, the decoder picks Chinese characters.</figcaption>
+          </figure>
+        </fieldset>
+        <fieldset class="examples" id="show-voice" aria-live="polite">
+          <legend>Dictation · Choose an example</legend>
+          <div class="choices">
+            <input type="radio" id="project" name="voice-sample" aria-controls="show-project" checked><label for="project">Project name</label>
+            <input type="radio" id="literal" name="voice-sample" aria-controls="show-literal"><label for="literal">English words</label>
+          </div>
+          <figure id="show-project">
+            <div class="display">
+              <small>Simulated speech candidate</small>
+              <code>code box</code>
+              <div class="press"><kbd>Release Right Alt ↓</kbd></div>
+              <small>Context + choice</small>
+              <div class="result" lang="zh-Hans">今天启动 <em>Kotovox</em></div>
+            </div>
+            <figcaption>After edits in both directions, “launch today” favors the project name.</figcaption>
+          </figure>
+          <figure id="show-literal">
+            <div class="display">
+              <small>Simulated speech candidate</small>
+              <code>code box</code>
+              <div class="press"><kbd>Release Right Alt ↓</kbd></div>
+              <small>Context + choice</small>
+              <div class="result" lang="zh-Hans">这两个单词是 <em>code box</em></div>
+            </div>
+            <figcaption>After “the two words are”, the same sound favors the literal words.</figcaption>
+          </figure>
+        </fieldset>
+      </fieldset>
+      <p class="disclaimer">Fixed examples. No typing or microphone access needed.</p>
+    </div>
+  </div>
+  <section id="loop" class="block">
+    <h2>One tool, two-way learning</h2>
+    <p class="intro-line">Instead of gluing a separate dictation app onto your input method through the clipboard, Kotovox puts typing and voice in the same Fcitx 5 engine — sharing one Evil-1 model, one vocabulary and the last eight turns of field context.</p>
+    <div class="loop-grid">
+      <article class="loop-card">
+        <span class="step-tag">01 · TYPE → VOICE</span>
+        <h3>What you type teaches voice</h3>
+        <p>Project names, English terms and capitalization you type (or already wrote in the box) enter the shared vocabulary and topic memory, which helps X-ASR + Evil-1 pick the right spelling when you speak.</p>
+      </article>
+      <article class="loop-card">
+        <span class="step-tag">02 · ONE BOX · SHARED MODEL</span>
+        <h3>Speak in the exact same field</h3>
+        <p>Hold <kbd>Right Alt</kbd> to preview speech and release to insert directly through Fcitx — no clipboard hack. The same Evil-1 model that ranks Pinyin candidates scores speech candidates against what you just wrote.</p>
+      </article>
+      <article class="loop-card">
+        <span class="step-tag">03 · EDIT → BOTH</span>
+        <h3>Fix once, improve both sides</h3>
+        <p>Dictation wrote <code>code box</code> instead of <strong>Kotovox</strong>? Edit it in place and press <kbd>Enter</kbd>. When the app exposes edits, both typing and future dictation learn which spelling fits each context, while base weights stay untouched.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="features" class="block">
+    <h2>Built for mixed Chinese and English</h2>
+    <p class="intro-line">Typing stays fast inside Fcitx 5 while speech runs in an isolated local process that exits after five idle minutes.</p>
+    <div class="grid">
+      <article>
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM6 10h1m2 0h1m2 0h1m2 0h1m2 0h.1M8 14h8"/></svg>
+        <h3>Choose a full sentence</h3>
+        <p>Swap two letters or miss a syllable boundary? Check the candidates. Page Down can reveal another complete reading without retyping.</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.md#choosing-another-reading-of-a-sentence">See the candidate window ↗</a>
+      </article>
+      <article>
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24"><path d="M3 11v2m4-6v10m5-14v18m5-14v10m4-6v2"/></svg>
+        <h3>Dictate verbatim</h3>
+        <p>Preview as you speak. Release to insert, or press Esc to cancel. Verbatim dictation keeps recognized hesitations and changes of mind.</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.md#verbatim-dictation">How voice works ↗</a>
+      </article>
+      <article>
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24"><path d="M4 6h16v12H4zm4-3v6m8 6v6M8 12h8"/></svg>
+        <h3>Learn both spellings</h3>
+        <p>Fix a name in place and press Enter. When the app shares your edits, Kotovox can learn when you mean the project and when you mean the ordinary words.</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.md#how-dictation-learns">What it remembers ↗</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="measurements" class="block">
+    <h2>Measured on one Linux machine</h2>
+    <p class="intro-line">Each test measures a different part of the experience. Hardware, background work, speech rate and accent can change the results.</p>
+    <div class="grid">
+      <article>
+        <h3>Typing · P95</h3>
+        <div class="metric">4.09<span>ms</span></div>
+        <p>862 conversions, four cores, no competing threads. With four competing threads the range was 13.28–13.45 ms. Excludes drawing.</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/benchmarks.md#comparing-the-same-work-under-contention">Test method ↗</a>
+      </article>
+      <article>
+        <h3>Final decode · Median</h3>
+        <div class="metric">173<span>ms</span></div>
+        <p>61 joined recordings. P95 was 342 ms. Microphone startup and application drawing are measured separately.</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/benchmarks.md#short-clips-and-joined-speech">Test method ↗</a>
+      </article>
+      <article>
+        <h3>Character error rate</h3>
+        <div class="metric">5.71<span>%</span></div>
+        <p>2,606 Chinese-only clips from 18 speakers. At six or more characters per second, the rate rose to 7.16%. Lower is better.</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/benchmarks.md#speech-rate-and-pauses">Test method ↗</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="install" class="block install">
+    <div>
+      <h2>Install on Linux</h2>
+      <p>Start with typing at about <strong>101 MiB</strong>. For offline dictation, use <code>./install.sh --voice</code> instead, about <strong>273 MiB</strong> total. The build cache takes extra space.</p>
+      <p>Check the <a href="https://github.com/rexllz/kotovox#install">build requirements</a> first. You need Rust 1.90+, <span class="tool">C++20</span> and Fcitx 5.1.13+ development files. Voice needs Rust 1.94+ and ALSA development files.</p>
+    </div>
+    <div>
+      <pre><code>git clone https://github.com/rexllz/kotovox.git
+cd kotovox
+./install.sh
+~/.local/bin/kotovox convert niaho</code></pre>
+      <p>Look for <strong lang="zh-Hans">你好</strong> first. Then <a href="https://github.com/rexllz/kotovox#install">add Kotovox to your Fcitx group</a>.</p>
+    </div>
+  </section>
+
+  <section class="questions" aria-label="Questions">
+    <details>
+      <summary>What stays on my computer?</summary>
+      <p>The installer downloads dependencies, models and dictionaries. Typing and voice run offline. Recent topics expire after ten minutes or a field change. Confirmed spellings can persist locally in plaintext. The helper can use application, process and Git project names. Recording samples, edit samples and pronunciation templates are off by default. <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.md#privacy-and-local-files">Review and clear data ↗</a></p>
+    </details>
+    <details>
+      <summary>What about password fields?</summary>
+      <p>Fields marked sensitive bypass input conversion, dictation and learning. X11 XIM can miss password flags. It uses public vocabulary only and disables learning and sampling. Use a direct keyboard layout for secrets in unmarked fields. <a href="https://github.com/rexllz/kotovox/blob/main/docs/security.md">Security boundaries ↗</a></p>
+    </details>
+    <details>
+      <summary>How do I uninstall?</summary>
+      <p>Select another keyboard, remove Kotovox from the Fcitx group, then run <code>./install.sh --uninstall</code> from the repository. Settings and personal data are preserved.</p>
+    </details>
+  </section>
+</main>
+<footer>
+  <span>Kotovox · © 2026 <a href="https://github.com/rexllz">rexllz</a> · <a href="LICENSE.txt">GPL-3.0-only</a></span>
+  <a href="https://github.com/rexllz/kotovox/blob/main/THIRD_PARTY_NOTICES.md">Models &amp; credits</a>
+  <a href="https://github.com/rexllz/kotovox/blob/main/CONTRIBUTING.md">Contribute</a>
+  <a href="https://github.com/rexllz/kotovox/tree/main/site">Page source ↗</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,52 @@
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portable:
+    name: ${{ matrix.check }} (Rust ${{ matrix.rust }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CHECK_NAME: ${{ matrix.check }}
+      TOOLCHAIN: ${{ matrix.rust }}
+    strategy:
+      matrix:
+        include:
+          - { rust: "1.90.0", check: portable }
+          - { rust: "1.94.0", check: speech }
+          - { rust: stable, check: stable }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$TOOLCHAIN" --profile minimal
+      - if: matrix.rust == 'stable'
+        run: rustup component add --toolchain stable rustfmt clippy
+      - run: cargo "+$TOOLCHAIN" run --locked -p kotovox-cli --example ci -- "$CHECK_NAME"
+      - if: matrix.rust == 'stable'
+        run: cargo +stable run --locked --offline -p kotovox-cli --example ci -- report
+
+  linux:
+    name: Arch Linux integration
+    runs-on: ubuntu-latest
+    # Arch Linux base, from docker-library/repo-info. Review before refreshing.
+    container: archlinux@sha256:2ae190ae22928877ca9c8c3b6f4843db3462597fea2c376958402e05715f731c
+    timeout-minutes: 25
+    steps:
+      - name: Prepare the disposable Arch Linux container
+        run: pacman -Syu --needed --noconfirm git gcc rust pkgconf fcitx5 alsa-lib
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Run workspace checks without installing an input method
+        run: cargo run --locked -p kotovox-cli --example ci -- linux

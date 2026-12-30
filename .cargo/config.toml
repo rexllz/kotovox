@@ -1,0 +1,5 @@
+# The source and C++ bridge can share one target directory across
+# checkouts. Git archives preserve old file timestamps on extraction.
+[env]
+KOTOVOX_BUILD_ROOT = { value = ".", relative = true, force = true }
+KOTOVOX_ARCHIVE_COMMIT = { value = "$Format:%H$", force = true }

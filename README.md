@@ -1,0 +1,194 @@
+<h1 align="center"><img src="docs/images/kotovox.svg" alt="Kotovox" width="100%"></h1>
+
+<p align="center"><b>Type or speak. Each learns from the other, fully offline.</b></p>
+
+<p align="center">
+  <a href="#install"><img src="docs/images/badges/linux.svg" alt="Linux · Fcitx 5"></a>
+  <a href="docs/guide.md#verbatim-dictation"><img src="docs/images/badges/voice.svg" alt="Voice · Offline"></a>
+  <a href="#license"><img src="docs/images/badges/source.svg" alt="License · GPL-3.0-only"></a>
+  <a href="#what-has-been-measured"><img src="docs/images/badges/status.svg" alt="Status · Developer preview"></a>
+</p>
+
+<p align="center">
+  <a href="README.zh.md">简体中文</a> ·
+  <a href="https://rexllz.github.io/kotovox/">Try the interactive demo</a> ·
+  <a href="#install">Install</a> ·
+  <a href="docs/guide.md">Guide</a> ·
+  <a href="#what-has-been-measured">Benchmarks</a> ·
+  <a href="#development">Contribute</a> ·
+  <a href="#acknowledgments">Credits</a>
+</p>
+
+Type Pinyin and English in one go, or hold <kbd>Right Alt</kbd> to dictate in the very same field. Both share one language model (Evil-1), one vocabulary and the same context on your CPU, offline.
+
+### One tool, two-way learning
+
+Most setups bolt a separate speech tool onto an input method through the clipboard, with two disconnected vocabularies. Kotovox runs typing and dictation inside the same Fcitx 5 engine:
+
+| Direction | How it works in practice |
+|---|---|
+| **Typing → Voice** | Project names and English terms you type, or already wrote in the line, join the shared vocabulary. That helps X-ASR and Evil-1 recognize them when you speak. |
+| **Voice → Same field** | Hold <kbd>Right Alt</kbd> to dictate directly into the same text box — no clipboard bridge. The Evil-1 typing model scores X-ASR speech candidates against your surrounding sentence. |
+| **In-place edit → Both** | Fix a misheard word like `code box` → **Kotovox** and press <kbd>Enter</kbd>. When the app exposes the edit, both typing and future dictation learn which spelling fits each context. |
+
+| Type this | Example result |
+|---|---|
+| `yongrustxieapi` + <kbd>Space</kbd> | 用**Rust**写**API** |
+| `niaho` + <kbd>Space</kbd> | 你好 |
+| `woquxi'an` + <kbd>Space</kbd> | 我去西安 |
+| `NewProject` + <kbd>Enter</kbd> | NewProject |
+
+The first row uses only lowercase letters. Kotovox restores the case of Rust and API. In the last row, Enter keeps the spelling you typed.
+
+## Why Kotovox
+
+- **One engine instead of two separate tools.** Typing and voice live in one Fcitx 5 add-on, sharing one Evil-1 model, one personal word list and the active field context — no separate dictation app or clipboard workaround.
+- **Keep the spelling you already used.** With `现在我们使用 AxonPing，` before
+  the cursor, type `dakaiaxonping` to get 打开**AxonPing**. Kotovox can pick up the
+  capital letters from the field, even with an empty personal dictionary.
+- **Fix one word without retyping the sentence.** Press <kbd>Page Down</kbd>
+  to look for another complete reading, then <kbd>Space</kbd> to select it.
+  [See 烂 change to 蓝 in the candidate window](docs/guide.md#choosing-another-reading-of-a-sentence).
+- **Say it in your own words.** Optional dictation previews text as you speak.
+  Release <kbd>Right Alt</kbd> to insert it through Fcitx, or press <kbd>Esc</kbd>
+  to cancel. Verbatim mode keeps recognized repetitions and changes of mind.
+- **Install only what you use.** The Rust decoder runs inside Fcitx 5.
+  Speech runs in a separate process that exits after five idle minutes.
+  No GPU, account, clipboard bridge or cloud API is required.
+
+## Install
+
+- **Typing, ~101 MiB.** `./install.sh` installs Pinyin, English, Evil-1 and the Rime Ice dictionary.
+- **Typing and voice, ~273 MiB total.** `./install.sh --voice` adds X-ASR dictation.
+  Both sizes exclude the build cache and personal data.
+
+**To build**, you need Linux, Git, Rust 1.90+, a C++20 compiler, `pkg-config`,
+Fcitx 5.1.13+ development files, Bash, basic file utilities, `sha256sum`, `curl`,
+`tar` and `gzip`. **Voice** needs Rust 1.94+, ALSA development files and `bzip2`.
+On Arch Linux and CachyOS, the relevant packages include `gcc`, `pkgconf`,
+`fcitx5` and, for voice, `alsa-lib`.
+
+```sh
+git clone https://github.com/rexllz/kotovox.git
+cd kotovox
+./install.sh
+~/.local/bin/kotovox convert niaho zhegefunctionyouwenti
+```
+
+Look for **你好** and **这个function有问题** as the first candidates.
+For dictation, use `./install.sh --voice` in place of `./install.sh` or run
+it later. The installer runs as your user, checks downloaded assets against
+pinned SHA-256 digests and leaves your input group and running Fcitx session alone.
+
+1. Let Fcitx discover the add-on at its next start, or refresh a running session
+   with `gdbus` if available.
+
+   ```sh
+   gdbus call --session --dest org.fcitx.Fcitx5 --object-path /controller \
+     --method org.fcitx.Fcitx.Controller1.Refresh
+   ```
+
+2. Open `fcitx5-configtool`, add **Kotovox** to your group alongside your
+   existing keyboard and apply. Select it in the input menu or run
+   `fcitx5-remote -s kotovox`.
+3. Run `~/.local/bin/kotovox status` to check the loaded plugin. In a text
+   editor, type `niaho` and press <kbd>Space</kbd>. With voice installed,
+   hold <kbd>Right Alt</kbd>, speak and release in the same field.
+
+**To remove it**, switch to another keyboard, remove Kotovox from the group
+and run `./install.sh --uninstall`. This keeps your settings and personal data.
+[Upgrades and removal](docs/guide.md#voice-updates-and-removal) ·
+[GTK 3 and X11 troubleshooting](docs/guide.md#gtk-3-and-x11-input)
+
+## What the next sentence can use
+
+Suppose dictation writes `code box` when you mean the project **Kotovox**.
+Edit the word in place and press <kbd>Enter</kbd>. If you later mean the two
+English words, you can correct it back. When the application exposes both
+edits, Kotovox can learn a preference for each context.
+
+| Before the word | Possible choice after learning both uses |
+|---|---|
+| 今天启动 | **Kotovox** |
+| 这两个单词是 | **code box** |
+
+These are [controlled decoding examples](docs/benchmarks.md#choosing-between-a-name-and-the-literal-words).
+The same sound can lead to different choices. Actual speech can still be
+misheard. Both base models keep their original weights.
+
+### Privacy and controls
+
+- **Recent topic.** Up to eight turns in memory. Expires after ten minutes or a field change.
+- **Spelling preferences.** On. Selected words, names and confirmed corrections can persist locally in plaintext. <kbd>Ctrl</kbd> + <kbd>Delete</kbd> forgets a highlighted learned choice.
+- **Pronunciation templates.** Off. Optional word-level sound features can help break close ties.
+- **Dictation and edit samples.** Off. Saving edited snippets also requires recording capture. Both share a 256 MiB local archive limit.
+
+The helper can also use local application, process and Git project names.
+Check the three opt-ins with `~/.local/bin/kotovox-voice --status`.
+Fields marked sensitive bypass conversion, dictation and learning.
+On X11, XIM uses only public vocabulary and disables learning and sampling,
+but password flags can be missing. **Switch to a direct keyboard layout for
+secrets in unmarked fields.**
+
+[How dictation learns](docs/guide.md#how-dictation-learns) ·
+[Clear local data](docs/guide.md#privacy-and-local-files) · [Security boundaries](docs/security.md)
+
+## What has been measured
+
+**Developer preview.** Tested on CachyOS with niri, Wayland and Fcitx 5.1.25.
+An isolated Alpine Linux 3.25 environment on the same machine also passed
+offline installation, upgrades, removal and a scaled GTK 3 XIM replay.
+The following checks use different workloads. They do not predict accuracy
+for a new speaker or latency on another computer.
+
+- **[Project names](docs/benchmarks.md#project-names).** With the name in preceding text, all 12 invented names kept their capitalization on the first candidate. Without that context or saved spellings, none did.
+- **[Typing latency](docs/benchmarks.md#comparing-the-same-work-under-contention).** 862 conversions per run on four cores. P95 was **4.09 ms** without competing threads and **13.28–13.45 ms** with four. The latter exceeds the 10 ms goal. Drawing is excluded.
+- **[Speech rate](docs/benchmarks.md#speech-rate-and-pauses).** Across 2,606 Chinese-only clips from 18 speakers, character error was **5.71%** overall and **7.16%** for the 294 clips at six or more characters per second.
+- **[Joined speech](docs/benchmarks.md#short-clips-and-joined-speech).** For 61 test recordings, final decoding took **173 ms** at the median and **342 ms** at P95. [Time to paint](docs/benchmarks.md#release-to-application-drawing) is measured separately.
+
+**Context can also carry mistakes forward.** In an [earlier continuous replay](docs/benchmarks.md#carrying-mistakes-into-the-next-turn),
+reusing previous transcripts lowered the character error rate from 8.38% to
+8.27% on 2,471 clips. In a separate 222-clip test, exact term matches fell
+from 9/14 to 6/14. [Pronunciation templates](docs/benchmarks.md#spelling-without-an-active-topic)
+changed no final text in a 5,067-clip check.
+
+[Run the typing checks](docs/benchmarks.md#run-locally) · [Evaluate speech](docs/benchmarks.md#speech) · [Test mixed-language conversations](docs/benchmarks.md#mixed-language-conversations)
+
+## Development
+
+Start with [the architecture](docs/design.md), [extension points](docs/extending.md)
+and [contribution guide](CONTRIBUTING.md). A small portable test run needs no
+models, microphone or desktop session.
+
+```sh
+cargo test --locked -p kotovox-core -p kotovox-lm -p kotovox-cli
+```
+
+[Report an input problem](https://github.com/rexllz/kotovox/issues/new?template=bug_report.md)
+in English or Chinese using invented text. Keep private recordings and personal
+vocabulary out of issues. For security concerns, follow [private reporting](SECURITY.md).
+
+## Acknowledgments
+
+Kotovox builds on work by others:
+
+- [Fcitx5 Nuiro](https://github.com/tsubaki39/fcitx5-nuiro) and the
+  [Evil-1](https://huggingface.co/tsubaki39/Evil-1) model by tsubaki39. Parts of the
+  typing decoder are ported from Nuiro.
+- [Rime Ice](https://github.com/iDvel/rime-ice) dictionaries and [Fcitx 5](https://github.com/fcitx/fcitx5).
+- For dictation, [X-ASR](https://github.com/Gilgamesh-J/X-ASR) in the
+  [k2-fsa](https://github.com/k2-fsa/sherpa-onnx) export, run by [rten](https://github.com/robertknight/rten).
+
+## License
+
+Copyright (C) 2026 rexllz. Kotovox source is available under [GPL-3.0-only](LICENSE).
+Parts [derived from Fcitx5 Nuiro](THIRD_PARTY_NOTICES.md#derived-code-gpl-30-only-5-notice)
+also carry its author's copyright. External models,
+dictionaries, libraries and reference projects retain their own terms.
+Read the [third-party notices](THIRD_PARTY_NOTICES.md) before redistributing a build.
+
+If you build on it, please credit it with a link:
+
+```md
+Based on [Kotovox](https://github.com/rexllz/kotovox) by rexllz
+```

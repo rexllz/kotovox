@@ -1,0 +1,2 @@
+# Keep the source commit available in archives built without a Git checkout.
+.cargo/config.toml export-subst

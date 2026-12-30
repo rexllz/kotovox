@@ -1,0 +1,13 @@
+[package]
+name = "kotovox-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Platform-independent input method core: lexicon, lattice, search and session state"
+
+[dependencies]
+memmap2.workspace = true
+
+[lints]
+workspace = true

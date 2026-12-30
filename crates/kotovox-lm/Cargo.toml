@@ -1,0 +1,14 @@
+[package]
+name = "kotovox-lm"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Small, dependency-light CPU inference for character-level Llama models in GGUF"
+
+[dependencies]
+kotovox-core.workspace = true
+memmap2.workspace = true
+
+[lints]
+workspace = true

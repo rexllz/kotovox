@@ -1,0 +1,16 @@
+[package]
+name = "kotovox-speech"
+version.workspace = true
+edition.workspace = true
+# For rten.
+rust-version = "1.94"
+license.workspace = true
+description = "Turns recorded speech into text by weighing sound against meaning"
+
+[dependencies]
+kotovox-core.workspace = true
+rten = { version = "0.28", default-features = false, features = ["contrib", "mmap", "onnx_format"] }
+rten-tensor = "0.28"
+
+[lints]
+workspace = true

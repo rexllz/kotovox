@@ -1,0 +1,19 @@
+# Optional local checks for the two Linux targets used in release testing.
+# Review new license expressions and sources before changing this list.
+[graph]
+targets = ["x86_64-unknown-linux-gnu", "x86_64-unknown-linux-musl"]
+
+[licenses]
+allow = ["Apache-2.0", "MIT", "Unicode-3.0"]
+exceptions = [
+    { crate = "kotovox-cli", allow = ["GPL-3.0-only"] },
+    { crate = "kotovox-core", allow = ["GPL-3.0-only"] },
+    { crate = "kotovox-fcitx", allow = ["GPL-3.0-only"] },
+    { crate = "kotovox-lm", allow = ["GPL-3.0-only"] },
+    { crate = "kotovox-speech", allow = ["GPL-3.0-only"] },
+    { crate = "kotovox-voice", allow = ["GPL-3.0-only"] },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
