@@ -51,4 +51,4 @@ Delete the local draft when it is no longer needed.
 [Trust boundaries and local data](docs/security.md) has the full details:
 what each component reads, what it keeps, the limits and how to erase it.
 
-This project is pre-release. No independent audit or supported release branch is claimed.
+This project is a developer preview. No independent audit or supported release branch is claimed.
