@@ -225,12 +225,13 @@
   <section id="install" class="block install">
     <div>
       <h2>安装到 Linux</h2>
-      <p>只装打字约 <strong>101 MiB</strong>。需要离线听写时，把安装命令换成 <code>./install.sh --voice</code>，合计约 <strong>273 MiB</strong>。构建缓存另计。</p>
-      <p>安装前请查看<a href="https://github.com/rexllz/kotovox/blob/main/README.zh.md#安装">完整依赖</a>。基础环境需要 Rust 1.90+、<span class="tool">C++20</span> 和 Fcitx 5.1.13+ 开发文件。听写需要 Rust 1.94+ 和 ALSA 开发文件。</p>
+      <p>只装打字约 <strong>101 MiB</strong>。需要离线听写时，把安装命令换成 <code>./install.sh --voice</code>，合计约 <strong>273 MiB</strong>。</p>
+      <p>需要 64 位电脑和已经能用的 Fcitx 5.1.12 或更高版本，例如 Debian 13、Ubuntu 26.04、Fedora 43 和 Arch Linux。不需要编译，也可以<a href="https://github.com/rexllz/kotovox/blob/main/README.zh.md#从源码编译">从源码编译</a>。</p>
     </div>
     <div>
-      <pre><code>git clone https://github.com/rexllz/kotovox.git
-cd kotovox
+      <pre><code>curl -LO https://github.com/rexllz/kotovox/releases/download/v0.1.0/kotovox-0.1.0-linux-x86_64.tar.gz
+tar -xzf kotovox-0.1.0-linux-x86_64.tar.gz
+cd kotovox-0.1.0-linux-x86_64
 ./install.sh
 ~/.local/bin/kotovox convert niaho</code></pre>
       <p>首选应为「<strong>你好</strong>」。接下来<a href="https://github.com/rexllz/kotovox/blob/main/README.zh.md#安装">把 Kotovox 加入 Fcitx 输入法组</a>。</p>

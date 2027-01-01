@@ -62,26 +62,14 @@ The first row uses only lowercase letters. Kotovox restores the case of Rust and
 
 ## Install
 
-- **Typing, ~101 MiB.** `./install.sh` installs Pinyin, English, Evil-1 and the Rime Ice dictionary.
-- **Typing and voice, ~273 MiB total.** `./install.sh --voice` adds X-ASR dictation.
-  Both sizes exclude the build cache and personal data.
-
-**To build**, you need Linux, Git, Rust 1.90+, a C++20 compiler, `pkg-config`,
-Fcitx 5.1.13+ development files, Bash, basic file utilities, `sha256sum`, `curl`,
-`tar` and `gzip`. **Voice** needs Rust 1.94+, ALSA development files and `bzip2`.
-New to Fcitx 5? [Set it up first](https://fcitx-im.org/wiki/Setup_Fcitx_5), then install what your system needs:
-
-| System | Packages, including those for voice |
-|---|---|
-| Arch Linux, CachyOS | `sudo pacman -S --needed git gcc pkgconf fcitx5 fcitx5-configtool alsa-lib` |
-| Fedora 43 or newer | `sudo dnf install git gcc-c++ pkgconf fcitx5-devel fcitx5-configtool alsa-lib-devel bzip2` |
-| Ubuntu 26.04 or newer | `sudo apt install git curl g++ pkg-config fcitx5 fcitx5-config-qt libfcitx5core-dev fcitx5-modules-dev libasound2-dev bzip2` |
-
-If the packaged Rust is older, get it from [rustup.rs](https://rustup.rs). Debian 13 has Fcitx 5.1.12, which is too old to build Kotovox for now.
+**On an x86-64 PC** you need a working Fcitx 5.1.12 or newer, as in Debian 13,
+Ubuntu 26.04, Fedora 43 and Arch Linux. New to Fcitx 5? [Set it up first](https://fcitx-im.org/wiki/Setup_Fcitx_5).
+Nothing has to be compiled:
 
 ```sh
-git clone https://github.com/rexllz/kotovox.git
-cd kotovox
+curl -LO https://github.com/rexllz/kotovox/releases/download/v0.1.0/kotovox-0.1.0-linux-x86_64.tar.gz
+tar -xzf kotovox-0.1.0-linux-x86_64.tar.gz
+cd kotovox-0.1.0-linux-x86_64
 ./install.sh
 ~/.local/bin/kotovox convert niaho zhegefunctionyouwenti
 ```
@@ -110,6 +98,28 @@ pinned SHA-256 digests and leaves your input group and running Fcitx session alo
 and run `./install.sh --uninstall`. This keeps your settings and personal data.
 [Upgrades and removal](docs/guide.md#voice-updates-and-removal) ·
 [GTK 3 and X11 troubleshooting](docs/guide.md#gtk-3-and-x11-input)
+
+- **Typing, ~101 MiB.** `./install.sh` installs Pinyin, English, Evil-1 and the Rime Ice dictionary.
+- **Typing and voice, ~273 MiB total.** `./install.sh --voice` adds X-ASR dictation.
+  Both sizes exclude your personal data.
+
+### Build from source
+
+You need Git, Rust 1.90+, a C++20 compiler, `pkg-config` and Fcitx 5.1.12+ development
+files. Voice needs Rust 1.94+ and ALSA development files. If the packaged Rust is older,
+get it from [rustup.rs](https://rustup.rs).
+
+| System | Packages, including those for voice |
+|---|---|
+| Arch Linux, CachyOS | `sudo pacman -S --needed git gcc pkgconf fcitx5 fcitx5-configtool alsa-lib` |
+| Fedora 43 or newer | `sudo dnf install git gcc-c++ pkgconf fcitx5-devel fcitx5-configtool alsa-lib-devel bzip2` |
+| Debian 13, Ubuntu 26.04 or newer | `sudo apt install git curl g++ pkg-config fcitx5 fcitx5-config-qt libfcitx5core-dev fcitx5-modules-dev libasound2-dev bzip2` |
+
+```sh
+git clone https://github.com/rexllz/kotovox.git
+cd kotovox
+./install.sh
+```
 
 ## What the next sentence can use
 

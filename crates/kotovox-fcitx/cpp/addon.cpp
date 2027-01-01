@@ -76,20 +76,23 @@ class Engine final : public fcitx::InputMethodEngineV2 {
           factory_([this](fcitx::InputContext &) { return new State(core_); }) {
         instance_->inputContextManager().registerProperty("kotovoxState", &factory_);
         // A field can become private without losing focus or sending another key.
-        privacy_ = instance_->watchEvent<fcitx::EventType::InputContextCapabilityAboutToChange>(
-            fcitx::EventWatcherPhase::PreInputMethod, [this](fcitx::CapabilityAboutToChangeEvent &event) {
+        privacy_ = instance_->watchEvent(
+            fcitx::EventType::InputContextCapabilityAboutToChange, fcitx::EventWatcherPhase::PreInputMethod, [this](fcitx::Event &base) {
+                auto &event = static_cast<fcitx::CapabilityAboutToChangeEvent &>(base);
                 if (!sensitive(event.oldFlags()) && sensitive(event.newFlags()))
                     enterPrivate(event.inputContext());
             });
         // A focus loss can happen while another input method owns this field.
-        focus_ = instance_->watchEvent<fcitx::EventType::InputContextFocusOut>(
-            fcitx::EventWatcherPhase::PreInputMethod, [this](fcitx::FocusOutEvent &event) {
+        focus_ = instance_->watchEvent(
+            fcitx::EventType::InputContextFocusOut, fcitx::EventWatcherPhase::PreInputMethod, [this](fcitx::Event &base) {
+                auto &event = static_cast<fcitx::FocusOutEvent &>(base);
                 if (suspended_.get() == event.inputContext()) clearSuspended();
             });
         // A user can switch keyboards to fix a name, then submit without switching
         // back. Check only an unhandled Return in the very same focused field.
-        submit_ = instance_->watchEvent<fcitx::EventType::InputContextKeyEvent>(
-            fcitx::EventWatcherPhase::PostInputMethod, [this](fcitx::KeyEvent &event) {
+        submit_ = instance_->watchEvent(
+            fcitx::EventType::InputContextKeyEvent, fcitx::EventWatcherPhase::PostInputMethod, [this](fcitx::Event &base) {
+                auto &event = static_cast<fcitx::KeyEvent &>(base);
                 auto *ic = event.inputContext();
                 if (suspended_.get() != ic || event.isRelease() || event.accepted()) return;
                 auto key = event.key().sym();

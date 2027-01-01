@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds kotovox and installs it for the current user. No administrator rights are needed.
+# Installs kotovox for the current user. No administrator rights are needed.
+# A source checkout is built first. The Linux package brings its programs in bin/.
 #   ./install.sh              install typing, upgrade voice only if already installed
 #   ./install.sh --voice      add local dictation with X-ASR and Evil-1
 #   ./install.sh --voice-verbatim  alias for --voice
@@ -33,6 +34,11 @@ bin="$HOME/.local/bin"
 addon="$data/fcitx5/addon/kotovox.conf"
 method="$data/fcitx5/inputmethod/kotovox.conf"
 release="${CARGO_TARGET_DIR:-target}/release"
+packaged=false
+if [[ ! -e Cargo.toml && -x bin/kotovox ]]; then
+  packaged=true
+  release=bin
+fi
 # What we need from the pinned archive. Never remove other models in this folder.
 voice_files=(encoder-epoch-99-avg-1.int8.onnx decoder-epoch-99-avg-1.onnx joiner-epoch-99-avg-1.int8.onnx tokens.txt)
 # GNU coreutils and BusyBox both accept -c. Long options differ.
@@ -108,14 +114,46 @@ if [[ ${1:-} != --build-only ]]; then
   fi
 fi
 
-tools=(cargo c++ pkg-config sha256sum)
+if $packaged; then
+  if [[ ${1:-} == --build-only ]]; then
+    echo "The package has nothing to build. Use a source checkout." >&2
+    exit 2
+  fi
+  tools=(fcitx5 curl tar gzip sha256sum)
+  if $voice; then tools+=(bzip2); fi
+else
+  tools=(cargo c++ pkg-config sha256sum)
+fi
 for tool in "${tools[@]}"; do
   command -v "$tool" >/dev/null || { echo "Please install '$tool' first." >&2; exit 1; }
 done
-pkg-config --exists "Fcitx5Core >= 5.1.13" Fcitx5Utils || { echo "Please install fcitx5 development files (5.1.13 or newer)." >&2; exit 1; }
-if $voice && ! pkg-config --exists alsa; then
-  echo "Voice needs ALSA development files. Use --no-voice for typing only." >&2
-  exit 1
+# The oldest Fcitx that the hosted package check runs. data/addon.conf repeats it.
+oldest=5.1.12
+if $packaged; then
+  fcitx="$(fcitx5 --version)"
+  if [[ "$(printf '%s\n' "$oldest" "$fcitx" | sort -V | head -n 1)" != "$oldest" ]]; then
+    echo "Kotovox needs Fcitx $oldest or newer. This system has $fcitx." >&2
+    exit 1
+  fi
+  programs=(bin/kotovox bin/libkotovox.so)
+  if $voice; then programs+=(bin/kotovox-voice); fi
+  # Name missing system libraries before any file changes.
+  if missing="$(ldd "${programs[@]}" 2>&1 | grep 'not found')"; then
+    echo "This system lacks libraries the package needs:" >&2
+    echo "$missing" >&2
+    exit 1
+  fi
+else
+  if ! pkg-config --exists "Fcitx5Core >= $oldest" Fcitx5Utils; then
+    echo "Please install the Fcitx $oldest+ development files:" >&2
+    echo "  Arch: fcitx5    Fedora: fcitx5-devel    Debian, Ubuntu: libfcitx5core-dev fcitx5-modules-dev" >&2
+    exit 1
+  fi
+  if $voice && ! pkg-config --exists alsa; then
+    echo "Voice needs the ALSA development files. Use --no-voice for typing only." >&2
+    echo "  Arch: alsa-lib    Fedora: alsa-lib-devel    Debian, Ubuntu: libasound2-dev" >&2
+    exit 1
+  fi
 fi
 
 stage="$own"
@@ -157,20 +195,22 @@ publish() {
   fi
 }
 
-crates=(-p kotovox-cli -p kotovox-fcitx)
-if $voice; then crates+=(-p kotovox-voice); fi
-# Cargo caches the optional X11 probe. Include package changes between installs.
-if ! versions="$(pkg-config --exists Fcitx5Module xcb && pkg-config --modversion Fcitx5Module xcb)"; then
-  versions=none
+if ! $packaged; then
+  crates=(-p kotovox-cli -p kotovox-fcitx)
+  if $voice; then crates+=(-p kotovox-voice); fi
+  # Cargo caches the optional X11 probe. Include package changes between installs.
+  if ! versions="$(pkg-config --exists Fcitx5Module xcb && pkg-config --modversion Fcitx5Module xcb)"; then
+    versions=none
+  fi
+  export KOTOVOX_XCB_VERSIONS="${versions//$'\n'/,}"
+  # Both executables can report their own revision. An archive can build without Git.
+  export KOTOVOX_REVISION=
+  if [[ -e .git ]] && revision="$(git rev-parse --short=12 HEAD 2>/dev/null)"; then
+    if ! git diff --quiet HEAD --; then revision+=-modified; fi
+    KOTOVOX_REVISION="$revision"
+  fi
+  cargo build --release --locked --target-dir "${CARGO_TARGET_DIR:-target}" "${crates[@]}"
 fi
-export KOTOVOX_XCB_VERSIONS="${versions//$'\n'/,}"
-# Both executables can report their own revision. An archive can build without Git.
-export KOTOVOX_REVISION=
-if [[ -e .git ]] && revision="$(git rev-parse --short=12 HEAD 2>/dev/null)"; then
-  if ! git diff --quiet HEAD --; then revision+=-modified; fi
-  KOTOVOX_REVISION="$revision"
-fi
-cargo build --release --locked --target-dir "${CARGO_TARGET_DIR:-target}" "${crates[@]}"
 if [[ ${1:-} == --build-only ]]; then exit 0; fi
 
 mkdir -p "$own" "$lib" "$bin" "$(dirname "$addon")" "$(dirname "$method")"
@@ -228,12 +268,14 @@ fi
 
 publish 755 "$release/kotovox" "$bin/kotovox"
 publish 755 "$release/libkotovox.so" "$lib/libkotovox.so"
+manifests=crates/kotovox-fcitx/data
+if $packaged; then manifests=data; fi
 while IFS= read -r line || [[ -n $line ]]; do
   if [[ $line == Library=* ]]; then line="Library=$lib/libkotovox"; fi
   printf '%s\n' "$line"
-done <crates/kotovox-fcitx/data/addon.conf >"$work/addon.conf"
+done <"$manifests/addon.conf" >"$work/addon.conf"
 publish 644 "$work/addon.conf" "$addon"
-publish 644 crates/kotovox-fcitx/data/inputmethod.conf "$method"
+publish 644 "$manifests/inputmethod.conf" "$method"
 
 echo
 if ! $voice && [[ ! -x "$bin/kotovox-voice" ]]; then

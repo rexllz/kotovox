@@ -40,8 +40,9 @@ class XimPanel {
             });
         if (!adjusted_) return;
         // Some clients repeat the original spot on every key release.
-        changed_ = instance->watchEvent<fcitx::EventType::InputContextCursorRectChanged>(
-            fcitx::EventWatcherPhase::PreInputMethod, [this](fcitx::CursorRectChangedEvent &event) {
+        changed_ = instance->watchEvent(
+            fcitx::EventType::InputContextCursorRectChanged, fcitx::EventWatcherPhase::PreInputMethod, [this](fcitx::Event &base) {
+                auto &event = static_cast<fcitx::CursorRectChangedEvent &>(base);
                 auto *current = event.inputContext();
                 if (context_.get() != current || !adjusted_ || current->cursorRect() == target_) return;
                 if (current->cursorRect() == source_ && current->hasFocus() && current->scaleFactor() == 1)

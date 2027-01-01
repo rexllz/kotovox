@@ -54,27 +54,17 @@
 
 ## 安装
 
-- **只装打字，约 101 MiB。** `./install.sh` 安装中英混输、Evil-1 和雾凇拼音词典。
-- **加上听写，共约 273 MiB。** `./install.sh --voice` 同时安装 X-ASR。两种体积都不含构建缓存和个人数据。
-
-**安装要求**包括 Linux、Git、Rust 1.90+、C++20 编译器、`pkg-config`、Fcitx 5.1.13+ 开发文件、Bash、基础文件工具、`sha256sum`、`curl`、`tar` 和 `gzip`。**听写**还需要 Rust 1.94+、ALSA 开发文件和 `bzip2`。第一次用 Fcitx 5，请先[把它设置好](https://fcitx-im.org/wiki/Setup_Fcitx_5/zh-cn)，再安装系统需要的软件包：
-
-| 系统 | 软件包（已含听写所需） |
-|---|---|
-| Arch Linux、CachyOS | `sudo pacman -S --needed git gcc pkgconf fcitx5 fcitx5-configtool alsa-lib` |
-| Fedora 43 或更新 | `sudo dnf install git gcc-c++ pkgconf fcitx5-devel fcitx5-configtool alsa-lib-devel bzip2` |
-| Ubuntu 26.04 或更新 | `sudo apt install git curl g++ pkg-config fcitx5 fcitx5-config-qt libfcitx5core-dev fcitx5-modules-dev libasound2-dev bzip2` |
-
-如果系统自带的 Rust 版本太旧，请从 [rustup.rs](https://rustup.rs) 安装。Debian 13 的 Fcitx 是 5.1.12，目前还不够新，无法构建。
+**x86-64 电脑**需要已经能用的 Fcitx 5.1.12 或更高版本，例如 Debian 13、Ubuntu 26.04、Fedora 43 和 Arch Linux。第一次用 Fcitx 5，请先[把它设置好](https://fcitx-im.org/wiki/Setup_Fcitx_5/zh-cn)。不需要编译：
 
 ```sh
-git clone https://github.com/rexllz/kotovox.git
-cd kotovox
+curl -LO https://github.com/rexllz/kotovox/releases/download/v0.1.0/kotovox-0.1.0-linux-x86_64.tar.gz
+tar -xzf kotovox-0.1.0-linux-x86_64.tar.gz
+cd kotovox-0.1.0-linux-x86_64
 ./install.sh
 ~/.local/bin/kotovox convert niaho zhegefunctionyouwenti
 ```
 
-最后一条命令的两个首选应为「**你好**」和「**这个function有问题**」。需要听写时，把第三行换成 `./install.sh --voice`，也可以以后再加。安装器以当前用户运行，按固定的 SHA-256 校验下载资源，保留现有输入法组，不重启 Fcitx。
+最后一条命令的两个首选应为「**你好**」和「**这个function有问题**」。需要听写时，把 `./install.sh` 换成 `./install.sh --voice`，也可以以后再加。安装器以当前用户运行，按固定的 SHA-256 校验下载资源，保留现有输入法组，不重启 Fcitx。
 
 1. 等 Fcitx 下次启动时发现插件。如果已经装了 `gdbus`，也可以直接刷新运行中的 Fcitx。
 
@@ -88,6 +78,25 @@ cd kotovox
 
 **卸载时**先切换到其他键盘，从输入法组移除 Kotovox，再运行 `./install.sh --uninstall`。设置和个人数据会保留。
 [升级与卸载](docs/guide.zh.md#语音升级和卸载) · [GTK 3 和 X11 排查](docs/guide.zh.md#gtk-3-和-x11-输入)
+
+- **只装打字，约 101 MiB。** `./install.sh` 安装中英混输、Evil-1 和雾凇拼音词典。
+- **加上听写，共约 273 MiB。** `./install.sh --voice` 同时安装 X-ASR。两种体积都不含个人数据。
+
+### 从源码编译
+
+需要 Git、Rust 1.90+、C++20 编译器、`pkg-config` 和 Fcitx 5.1.12+ 开发文件。听写还需要 Rust 1.94+ 和 ALSA 开发文件。如果系统自带的 Rust 版本太旧，请从 [rustup.rs](https://rustup.rs) 安装。
+
+| 系统 | 软件包（已含听写所需） |
+|---|---|
+| Arch Linux、CachyOS | `sudo pacman -S --needed git gcc pkgconf fcitx5 fcitx5-configtool alsa-lib` |
+| Fedora 43 或更新 | `sudo dnf install git gcc-c++ pkgconf fcitx5-devel fcitx5-configtool alsa-lib-devel bzip2` |
+| Debian 13、Ubuntu 26.04 或更新 | `sudo apt install git curl g++ pkg-config fcitx5 fcitx5-config-qt libfcitx5core-dev fcitx5-modules-dev libasound2-dev bzip2` |
+
+```sh
+git clone https://github.com/rexllz/kotovox.git
+cd kotovox
+./install.sh
+```
 
 ## 下一句能用上哪些信息
 

@@ -50,3 +50,118 @@ jobs:
           persist-credentials: false
       - name: Run workspace checks without installing an input method
         run: cargo run --locked -p kotovox-cli --example ci -- linux
+
+  linux-package:
+    name: Linux package
+    runs-on: ubuntu-24.04
+    # An old glibc and the oldest Fcitx we support. Newer systems run the result.
+    container: debian:13@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+    timeout-minutes: 25
+    steps:
+      - name: Install the build requirements
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl git g++ pkg-config libfcitx5core-dev libfcitx5utils-dev fcitx5-modules-dev libxcb1-dev libasound2-dev
+          curl -fsS --proto '=https' https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.101.0
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - run: git config --global --add safe.directory "$PWD"
+      - run: ./package-linux.sh
+      - name: Report the oldest glibc and libstdc++ the programs accept
+        run: |
+          for kind in GLIBC GLIBCXX; do
+            objdump -T target/release/kotovox target/release/kotovox-voice target/release/libkotovox.so | grep -o "${kind}_[0-9.]*" | sort -Vu | tail -n 1
+          done
+      - name: Build the headless typing check
+        run: |
+          mkdir dist-test
+          c++ -std=c++20 crates/kotovox-fcitx/tests/entry.cpp $(pkg-config --cflags --libs Fcitx5Core Fcitx5Utils) -o dist-test/entry
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-package
+          path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: typing-check
+          path: dist-test/
+          if-no-files-found: error
+
+  package-runs:
+    name: Package on ${{ matrix.system }}
+    needs: linux-package
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: Debian 13
+            image: debian:13@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+            setup: apt-get update && apt-get install -y --no-install-recommends ca-certificates curl bzip2 fcitx5 libasound2t64
+          - system: Ubuntu 26.04
+            image: ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+            setup: apt-get update && apt-get install -y --no-install-recommends ca-certificates curl bzip2 fcitx5 libasound2t64
+          - system: Fedora 43
+            image: fedora:43@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5
+            setup: dnf install -y fcitx5 alsa-lib curl tar gzip bzip2 util-linux
+          - system: Arch Linux
+            image: archlinux@sha256:2ae190ae22928877ca9c8c3b6f4843db3462597fea2c376958402e05715f731c
+            setup: pacman -Syu --needed --noconfirm fcitx5 alsa-lib
+    container: ${{ matrix.image }}
+    timeout-minutes: 15
+    steps:
+      - run: ${{ matrix.setup }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: /tmp/check
+      - name: Install, type in a headless Fcitx and uninstall
+        run: |
+          useradd -m writer
+          chown -R writer /tmp/check
+          cat > /tmp/run.sh <<'RUN'
+          set -eux
+          cd /tmp/check
+          (cd linux-package && sha256sum -c SHA256SUMS && tar -xzf ./*.tar.gz)
+          cd linux-package/kotovox-*/
+          ./install.sh
+          ~/.local/bin/kotovox convert niaho zhegefunctionyouwenti | tee /tmp/check/out
+          grep -q 你好 /tmp/check/out
+          grep -q 这个function有问题 /tmp/check/out
+          mkdir -p ~/.config/fcitx5 ~/.local/state/kotovox ~/.local/share/kotovox/voice
+          printf '%s\n' '[Groups/0]' Name=Test 'Default Layout=us' DefaultIM=kotovox '[Groups/0/Items/0]' Name=keyboard-us '[Groups/0/Items/1]' Name=kotovox '[GroupOrder]' 0=Test > ~/.config/fcitx5/profile
+          printf 'nihao\t泥号\t2,5\t10\n' > ~/.local/state/kotovox/memory.tsv
+          chmod +x /tmp/check/typing-check/entry
+          /tmp/check/typing-check/entry --disable=all --enable=kotovox --verbose=default=2
+          rmdir ~/.local/share/kotovox/voice
+          ./install.sh --voice
+          ~/.local/bin/kotovox-voice --version
+          ./install.sh --uninstall
+          test ! -e ~/.local/bin/kotovox
+          RUN
+          su writer -c 'LANG=C.UTF-8 bash /tmp/run.sh'
+
+  source-build:
+    name: Build on ${{ matrix.system }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # The package lists of the README.
+        include:
+          - system: Ubuntu 26.04
+            image: ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+            setup: apt-get update && apt-get install -y git curl g++ pkg-config fcitx5 fcitx5-config-qt libfcitx5core-dev fcitx5-modules-dev libasound2-dev bzip2
+          - system: Fedora 43
+            image: fedora:43@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5
+            setup: dnf install -y git gcc-c++ pkgconf fcitx5-devel fcitx5-configtool alsa-lib-devel bzip2
+    container: ${{ matrix.image }}
+    timeout-minutes: 25
+    steps:
+      - run: ${{ matrix.setup }}
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - run: curl -fsS --proto '=https' https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.101.0
+      - run: . "$HOME/.cargo/env" && ./install.sh --build-only

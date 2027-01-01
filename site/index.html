@@ -225,12 +225,13 @@
   <section id="install" class="block install">
     <div>
       <h2>Install on Linux</h2>
-      <p>Start with typing at about <strong>101 MiB</strong>. For offline dictation, use <code>./install.sh --voice</code> instead, about <strong>273 MiB</strong> total. The build cache takes extra space.</p>
-      <p>Check the <a href="https://github.com/rexllz/kotovox#install">build requirements</a> first. You need Rust 1.90+, <span class="tool">C++20</span> and Fcitx 5.1.13+ development files. Voice needs Rust 1.94+ and ALSA development files.</p>
+      <p>Start with typing at about <strong>101 MiB</strong>. For offline dictation, use <code>./install.sh --voice</code> instead, about <strong>273 MiB</strong> total.</p>
+      <p>You need a 64-bit PC with a working Fcitx 5.1.12 or newer, as in Debian 13, Ubuntu 26.04, Fedora 43 and Arch Linux. Nothing has to be compiled. You can also <a href="https://github.com/rexllz/kotovox#build-from-source">build from source</a>.</p>
     </div>
     <div>
-      <pre><code>git clone https://github.com/rexllz/kotovox.git
-cd kotovox
+      <pre><code>curl -LO https://github.com/rexllz/kotovox/releases/download/v0.1.0/kotovox-0.1.0-linux-x86_64.tar.gz
+tar -xzf kotovox-0.1.0-linux-x86_64.tar.gz
+cd kotovox-0.1.0-linux-x86_64
 ./install.sh
 ~/.local/bin/kotovox convert niaho</code></pre>
       <p>Look for <strong lang="zh-Hans">你好</strong> first. Then <a href="https://github.com/rexllz/kotovox#install">add Kotovox to your Fcitx group</a>.</p>
