@@ -28,8 +28,12 @@
 <header>
   <a class="brand" href="index.html"><img src="logo.svg" alt="" width="44" height="44">Kotovox</a>
   <nav>
+    <a href="#examples">Examples</a>
+    <a href="#voice">Dictation</a>
     <a href="#loop">Two-way learning</a>
-    <a href="#features">Features</a>
+    <a href="#names">Names</a>
+    <a href="#more">All features</a>
+    <a href="#install">Install</a>
     <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.md">Guide</a>
     <a href="zh.html" lang="zh-Hans" hreflang="zh-Hans">简体中文</a>
     <a href="https://github.com/rexllz/kotovox">GitHub ↗</a>
@@ -40,116 +44,79 @@
     <section class="intro">
       <div class="eyebrow"><span>Developer preview</span> Linux · Fcitx 5</div>
       <h1>Type or speak.<br><em>Both learn, offline.</em></h1>
-      <p>One Linux input method for Pinyin, English and offline dictation. Type normally or hold <kbd>Right Alt</kbd> to speak in the same box — names you type help dictation, and words you fix in place can help both.</p>
+      <p>One Linux input method for Pinyin, English and dictation. Type both languages in one go, or hold <kbd>Right Alt</kbd> and say it in the same field.</p>
       <div class="actions">
         <a class="button" href="#install">Install on Linux ↓</a>
         <a href="#measurements">See benchmarks</a>
       </div>
+      <ul class="facts" aria-label="In short"><li>No graphics card</li><li>No account</li><li>No cloud</li><li>Clipboard untouched</li></ul>
     </section>
     <div class="showcase">
       <fieldset id="demo" tabindex="-1">
-        <legend>Choose an input example</legend>
+        <legend>Choose a typing example</legend>
         <div class="modes">
-          <input type="radio" id="typing" name="mode" aria-controls="show-typing" checked><label for="typing">Typing</label>
-          <input type="radio" id="names" name="mode" aria-controls="show-names"><label for="names">Context</label>
-          <input type="radio" id="voice" name="mode" aria-controls="show-voice"><label for="voice">Dictation</label>
+          <input type="radio" id="ex-typing" name="example" aria-controls="show-typing" checked><label for="ex-typing">Mixed text</label>
+          <input type="radio" id="ex-names" name="example" aria-controls="show-names"><label for="ex-names">Project name</label>
+          <input type="radio" id="ex-sentence" name="example" aria-controls="show-sentence"><label for="ex-sentence">Whole sentence</label>
         </div>
-        <fieldset class="examples" id="show-typing" aria-live="polite">
-          <legend>Typing · Choose an example</legend>
-          <div class="choices">
-            <input type="radio" id="mixed" name="typing-sample" aria-controls="show-mixed" checked><label for="mixed">Mixed text</label>
-            <input type="radio" id="typo" name="typing-sample" aria-controls="show-typo"><label for="typo">Typo</label>
-            <input type="radio" id="city" name="typing-sample" aria-controls="show-city"><label for="city">Syllables</label>
-          </div>
-          <figure id="show-mixed">
-            <div class="display">
-              <small>Keystrokes</small>
-              <code>zhege<em>function</em>youwenti</code>
-              <div class="press"><kbd>Space ↓</kbd></div>
-              <small>First candidate</small>
-              <div class="result" lang="zh-Hans">这个<em>function</em>有问题</div>
-            </div>
-            <figcaption>Kotovox keeps the English word and converts the Pinyin on either side.</figcaption>
-          </figure>
-          <figure id="show-typo">
-            <div class="display">
-              <small>Keystrokes</small>
-              <code>ni<em>ah</em>o</code>
-              <div class="press"><kbd>Space ↓</kbd></div>
-              <small>First candidate</small>
-              <div class="result" lang="zh-Hans">你<em>好</em></div>
-            </div>
-            <figcaption>Even with two letters swapped, 你好 can still be the first choice.</figcaption>
-          </figure>
-          <figure id="show-city">
-            <div class="display">
-              <small>Keystrokes</small>
-              <code>woxiangquxi<em>'</em>an</code>
-              <div class="press"><kbd>Space ↓</kbd></div>
-              <small>First candidate</small>
-              <div class="result" lang="zh-Hans">我想去<em>西安</em></div>
-            </div>
-            <figcaption>The apostrophe marks the syllable break between xi and an.</figcaption>
-          </figure>
-        </fieldset>
-        <fieldset class="examples" id="show-names" aria-live="polite">
-          <legend>Context · Choose an example</legend>
-          <div class="choices">
-            <input type="radio" id="known" name="names-sample" aria-controls="show-known" checked><label for="known">After AxonPing</label>
-            <input type="radio" id="empty" name="names-sample" aria-controls="show-empty"><label for="empty">Empty field</label>
-          </div>
-          <figure id="show-known">
-            <div class="display">
-              <small>Keystrokes</small>
-              <code>dakai<em>axonping</em></code>
-              <div class="press"><kbd>Space ↓</kbd></div>
-              <small>First candidate</small>
-              <div class="result" lang="zh-Hans">打开<em>AxonPing</em></div>
-            </div>
-            <figcaption>With “现在我们使用 AxonPing，” before the cursor, the capitals carry over.</figcaption>
-          </figure>
-          <figure id="show-empty">
-            <div class="display">
-              <small>Keystrokes</small>
-              <code>dakai<em>axonping</em></code>
-              <div class="press"><kbd>Space ↓</kbd></div>
-              <small>First candidate</small>
-              <div class="result" lang="zh-Hans">打开<em>阿信平</em></div>
-            </div>
-            <figcaption>Same keys, empty field. Without a saved spelling, the decoder picks Chinese characters.</figcaption>
-          </figure>
-        </fieldset>
-        <fieldset class="examples" id="show-voice" aria-live="polite">
-          <legend>Dictation · Choose an example</legend>
-          <div class="choices">
-            <input type="radio" id="project" name="voice-sample" aria-controls="show-project" checked><label for="project">Project name</label>
-            <input type="radio" id="literal" name="voice-sample" aria-controls="show-literal"><label for="literal">English words</label>
-          </div>
-          <figure id="show-project">
-            <div class="display">
-              <small>Simulated speech candidate</small>
-              <code>code box</code>
-              <div class="press"><kbd>Release Right Alt ↓</kbd></div>
-              <small>Context + choice</small>
-              <div class="result" lang="zh-Hans">今天启动 <em>Kotovox</em></div>
-            </div>
-            <figcaption>After edits in both directions, “launch today” favors the project name.</figcaption>
-          </figure>
-          <figure id="show-literal">
-            <div class="display">
-              <small>Simulated speech candidate</small>
-              <code>code box</code>
-              <div class="press"><kbd>Release Right Alt ↓</kbd></div>
-              <small>Context + choice</small>
-              <div class="result" lang="zh-Hans">这两个单词是 <em>code box</em></div>
-            </div>
-            <figcaption>After “the two words are”, the same sound favors the literal words.</figcaption>
-          </figure>
-        </fieldset>
+        <figure id="show-typing">
+          <p class="keys">You type <kbd>yongrustxieapi</kbd></p>
+          <img src="typing.webp" width="800" height="176" alt="Typing yongrustxieapi. The candidate window offers 用Rust写API first">
+          <figcaption>Fourteen lowercase letters and no switching. Kotovox finds the Chinese, the English and the capitals of Rust and API. <kbd>Space</kbd> inserts it.</figcaption>
+        </figure>
+        <figure id="show-names">
+          <p class="keys">You type <kbd>dakaiaxonping</kbd></p>
+          <img src="names.webp" width="800" height="176" alt="AxonPing is already in the line. Typing dakaiaxonping offers 打开AxonPing first">
+          <figcaption>AxonPing is an invented name that no dictionary has. It is already in the line, so its spelling comes back, even with an empty word list.</figcaption>
+        </figure>
+        <figure id="show-sentence">
+          <p class="keys">You type <kbd>chufanglidelanbeizisuile</kbd></p>
+          <img src="sentence-1.webp" width="800" height="176" alt="First page: 厨房里的烂杯子碎了 is highlighted">
+          <div class="press"><kbd>Page Down ↓</kbd></div>
+          <img src="sentence-2.webp" width="800" height="176" alt="Second page: 厨房里的蓝杯子碎了 is highlighted">
+          <figcaption>The first choice says the cup was rotten (烂). You meant blue (蓝). <kbd>Page Down</kbd> offers the whole sentence again, so nothing has to be retyped.</figcaption>
+        </figure>
       </fieldset>
-      <p class="disclaimer">Fixed examples. No typing or microphone access needed.</p>
+      <p class="disclaimer">Pictures of the real candidate window in Kotovox 0.1.0, with no personal words. The colors are a Fcitx theme.</p>
     </div>
   </div>
+
+  <section id="examples" class="block">
+    <h2>Same keys, right words</h2>
+    <p class="intro-line">What you type or say, and what comes out first.</p>
+    <div class="exgrid">
+      <div class="ex"><p>You type <kbd>zhegefunctionyouwenti</kbd></p><strong lang="zh-Hans">这个<b>function</b>有问题</strong><small>English inside Pinyin stays English</small></div>
+      <div class="ex"><p>You type <kbd>niaho</kbd></p><strong lang="zh-Hans">你好</strong><small>two letters swapped</small></div>
+      <div class="ex"><p>You type <kbd>woxiangquxi'an</kbd></p><strong lang="zh-Hans">我想去西安</strong><small>the apostrophe splits xi and an</small></div>
+      <div class="ex"><p>You type <kbd>dakaiaxonping</kbd></p><strong lang="zh-Hans">打开阿信平</strong><small>in an empty field</small></div>
+      <div class="ex"><p>You type <kbd>dakaiaxonping</kbd></p><strong lang="zh-Hans">打开<b>AxonPing</b></strong><small>after 现在我们使用 AxonPing，</small></div>
+      <div class="ex"><p>You type <kbd>NewProject</kbd></p><strong lang="zh-Hans">NewProject</strong><small><kbd>Enter</kbd> keeps your letters</small></div>
+      <div class="ex"><p>You say <kbd>“Kotovox”</kbd></p><strong lang="zh-Hans">今天启动 <b>Kotovox</b></strong><small>after “launch today”, once it learned both</small></div>
+      <div class="ex"><p>You say <kbd>“code box”</kbd></p><strong lang="zh-Hans">这两个单词是 <b>code box</b></strong><small>the same sound after “the two words are”</small></div>
+    </div>
+    <p class="disclaimer">Fixed decoding examples. The two spoken ones use a simulated speech candidate after edits in both directions.</p>
+  </section>
+
+  <section id="voice" class="block split">
+    <div>
+      <h2>Say it in both languages</h2>
+      <p>Hold <kbd>Right Alt</kbd> and speak. The words appear while you talk and correct themselves as the sentence goes on. Release the key, and the text is in the field.</p>
+      <ul class="points">
+        <li><strong>Chinese and English in one sentence</strong>, with punctuation and capitals.</li>
+        <li><strong>Your own words.</strong> Repetitions, hesitations and changes of mind stay as you said them.</li>
+        <li><strong><kbd>Esc</kbd> cancels.</strong> So does moving to another window, when the application reports it.</li>
+        <li><strong>173 ms</strong> from the end of a recording to the final text, at the median. <a href="#measurements">How it was measured</a></li>
+      </ul>
+    </div>
+    <figure class="recording">
+      <picture>
+        <source srcset="dictation-still.webp" media="(prefers-reduced-motion: reduce)">
+        <img src="dictation.webp" width="800" height="226" alt="While the recording plays, a preview grows in the field next to a timer. At the end the field contains 昨天是Monday，today is礼拜二，the day after tomorrow是星期三。">
+      </picture>
+      <figcaption>Real speed. A 10-second test recording of the speech model, played into the microphone of Kotovox 0.1.0.</figcaption>
+    </figure>
+  </section>
+
   <section id="loop" class="block">
     <h2>One tool, two-way learning</h2>
     <p class="intro-line">Instead of gluing a separate dictation app onto your input method through the clipboard, Kotovox puts typing and voice in the same Fcitx 5 engine — sharing one small local language model (Evil-1), one vocabulary and the last eight turns of field context.</p>
@@ -170,6 +137,21 @@
         <p>Dictation wrote <code>code box</code> instead of <strong>Kotovox</strong>? Edit it in place and press <kbd>Enter</kbd>. When the app exposes edits, both typing and future dictation learn which spelling fits each context, while base weights stay untouched.</p>
       </article>
     </div>
+  </section>
+
+  <section id="names" class="block split">
+    <div>
+      <h2>It already knows your names</h2>
+      <p>No speech model has heard of your projects. When you start to speak, Kotovox looks up the names on your computer and listens for them. There is nothing to set up.</p>
+      <p>It reads names only, never what is inside a project, and does not store the list. For typing, <code>kotovox words --scan FOLDER</code> suggests names from a project, and you choose what to keep.</p>
+    </div>
+    <ul class="sources">
+      <li><strong>The line in front of the cursor</strong><span>and the last turns in this field</span></li>
+      <li><strong>Words you typed</strong><span>also in other fields</span></li>
+      <li><strong>Your applications</strong><span>as they are named in the menu</span></li>
+      <li><strong>Your Git projects</strong><span>by folder name, two levels deep in your home</span></li>
+      <li><strong>Programs that are running</strong><span>right now</span></li>
+    </ul>
   </section>
 
   <section id="features" class="block">
@@ -195,6 +177,25 @@
         <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.md#how-dictation-learns">What it remembers ↗</a>
       </article>
     </div>
+  </section>
+
+  <section id="more" class="block">
+    <h2>And much more</h2>
+    <dl class="more">
+      <div><dt>Forget a word</dt><dd>Highlight what it learned wrong and press <kbd>Ctrl</kbd> + <kbd>Delete</kbd>.</dd></div>
+      <div><dt>Numbers with units</dt><dd>With <code>96kHz</code> already in the text, saying 九十六千赫兹 can write <code>96kHz</code> again.</dd></div>
+      <div><dt>Typing mistakes</dt><dd><code>niaho</code> still gives 你好 first.</dd></div>
+      <div><dt>Southern accents</dt><dd>Treat zh and z, sh and s, n and l and more as the same. Off until you turn it on.</dd></div>
+      <div><dt>Your own list</dt><dd>One name or correction per line in a text file. Typing and voice both use it.</dd></div>
+      <div><dt>Light when idle</dt><dd>The speech program ends after five minutes without use. Typing does not need it.</dd></div>
+      <div><dt>Passwords</dt><dd>Fields marked as sensitive get no conversion, no dictation and no learning.</dd></div>
+      <div><dt>Your window</dt><dd>3 to 9 candidates per page, any Fcitx theme, Chinese punctuation, spaces between Chinese and English if you like.</dd></div>
+      <div><dt>Recordings to text</dt><dd><code>kotovox-voice --file talk.wav</code> prints what is said in a WAV file.</dd></div>
+      <div><dt>Remembers the topic</dt><dd>Up to eight recent turns help with the next one. They expire after ten minutes or when you change the field.</dd></div>
+      <div><dt>Your pronunciation</dt><dd>It can learn how you say a word. Experimental, and off until you turn it on.</dd></div>
+      <div><dt>Your data</dt><dd>What it learned stays on this computer, and you can clear it at any time.</dd></div>
+    </dl>
+    <p><a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.md">All keys and settings in the guide ↗</a></p>
   </section>
 
   <section id="measurements" class="block">

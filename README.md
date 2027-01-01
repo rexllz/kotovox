@@ -21,9 +21,11 @@
 
 An input method for people who write Chinese and English on Linux. Type Pinyin and English in one go, or hold <kbd>Right Alt</kbd> and speak into the same field.
 
-![这个function有问题 is already in the field. Typing yongrustxieapi offers 用Rust写API as the first choice](docs/images/typing-mixed.png)
+![Typing yongrustxieapi. The candidate window offers 用Rust写API as the first choice](docs/images/typing-mixed.png)
 
-Everything runs offline on your processor. Two small models do the work: **Evil-1**, a language model that turns Pinyin into sentences, and **X-ASR**, a speech model for the optional dictation. Typing and speech share the same vocabulary and context.
+![Dictation at real speed. The preview grows while the recording plays and ends as 昨天是Monday，today is礼拜二，the day after tomorrow是星期三。](site/dictation.webp)
+
+Both are recordings of version 0.1.0 without personal words. Everything runs offline on your processor, with no graphics card, account or cloud service. Two small models do the work: **Evil-1**, a language model that turns Pinyin into sentences, and **X-ASR**, a speech model for the optional dictation. Typing and speech share the same vocabulary and context.
 
 ### One tool, two-way learning
 
@@ -50,6 +52,10 @@ The first row uses only lowercase letters. Kotovox restores the case of Rust and
 - **Keep the spelling you already used.** With `现在我们使用 AxonPing，` before
   the cursor, type `dakaiaxonping` to get 打开**AxonPing**. Kotovox can pick up the
   capital letters from the field, even with an empty personal dictionary.
+- **It knows the names on your computer.** When you start to speak, Kotovox looks up the names of your
+  applications, running programs and Git projects up to two levels below your home folder, and listens
+  for them. There is nothing to set up. It reads names only and does not store the list. For typing,
+  `kotovox words --scan FOLDER` suggests names from a project, and you choose what to keep.
 - **Fix one word without retyping the sentence.** Press <kbd>Page Down</kbd>
   to look for another complete reading, then <kbd>Space</kbd> to select it.
   [See 烂 change to 蓝 in the candidate window](docs/guide.md#choosing-another-reading-of-a-sentence).
@@ -58,7 +64,19 @@ The first row uses only lowercase letters. Kotovox restores the case of Rust and
   to cancel. Verbatim mode keeps recognized repetitions and changes of mind.
 - **Install only what you use.** The Rust decoder runs inside Fcitx 5.
   Speech runs in a separate process that exits after five idle minutes.
-  No GPU, account, clipboard bridge or cloud API is required.
+  Dictation does not use the clipboard.
+
+**Smaller things that help every day**
+
+- <kbd>Ctrl</kbd> + <kbd>Delete</kbd> forgets a highlighted word that was learned wrong.
+- With `96kHz` already in the text, saying 九十六千赫兹 can write `96kHz` again. [How units work](docs/guide.md#how-dictation-learns)
+- `niaho` still gives 你好 first. Southern accents can treat zh and z, sh and s, n and l and more as the same.
+- `kotovox-voice --file talk.wav` prints what is said in a recording.
+- One text file holds your own names and corrections, for typing and voice.
+- Choose 3 to 9 candidates per page, any Fcitx theme, Chinese punctuation, and spaces between Chinese and English.
+- Fields marked as sensitive get no conversion, no dictation and no learning.
+
+[All keys and settings](docs/guide.md)
 
 ## Install
 

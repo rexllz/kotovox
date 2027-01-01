@@ -66,9 +66,9 @@ kbd {
 }
 
 /* The example switcher shares a column with the installation commands. */
-.hero, .install { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 5% }
+.hero, .install, .split { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 5% }
 .hero { padding-block: clamp(56px, 6.8vw, 106px) }
-.hero > *, .install > * { min-width: 0 }
+.hero > *, .install > *, .split > * { min-width: 0 }
 .intro p { font-size: clamp(18px, 1.48vw, 21px); max-width: 43ch; text-wrap: balance }
 .eyebrow, small { font-size: 13px; color: var(--muted); letter-spacing: .04em }
 .eyebrow { gap: 16px }
@@ -93,55 +93,58 @@ fieldset { border: 0; min-inline-size: 0; margin: 0; padding: 0 }
   border-radius: 26px;
   box-shadow: 0 22px 60px #0003;
 }
-.modes, .choices { display: flex; gap: 5px; align-items: center; justify-content: center }
+.modes { display: flex; gap: 5px; align-items: center; justify-content: center }
 .modes { background: #0c0b0a; padding: 5px; border-radius: 13px }
 label { color: var(--muted); cursor: pointer; border-radius: 9px; text-align: center; font-weight: 600 }
 label:hover { color: var(--ink); background: #ffffff0e }
 .modes label { flex: 1; padding: 9px 2px; font-size: 15px }
 .modes input:checked + label { background: var(--accent); color: var(--night) }
-.choices { margin: 10px 0 }
-.choices label { padding: 8px 14px; font-size: 14px }
-.choices input:checked + label { color: var(--gold); text-decoration: underline; text-underline-offset: 5px }
-.display {
-  padding: clamp(20px, 2vw, 28px);
-  background: #0c0b0a;
-  border-radius: 14px;
-}
-small { display: block; text-transform: uppercase; font-weight: 600; color: #a6b7c0; letter-spacing: .09em }
-.display code, .result { display: block; margin-top: 7px; font-size: clamp(21px, 2.1vw, 28px); line-height: 1.45; color: var(--ink) }
-.display em { color: var(--gold) }
-.result { font-weight: 600; font-size: clamp(24px, 2.35vw, 32px) }
-.result::after { content: ""; display: inline-block; height: 1.02em; margin-left: 4px; vertical-align: -.12em; border-right: 2px solid var(--accent) }
 .press { display: flex; align-items: center; gap: 14px; margin: 15px 0 }
 .press::before, .press::after { content: ""; flex: 1; border-top: 1px solid #ffffff24 }
 .press kbd { padding: 2px 11px }
-figcaption { margin-top: 16px; min-height: 3.1em; font-size: 15px; line-height: 1.55 }
+figcaption { margin-top: 14px; font-size: 15px; line-height: 1.6 }
+#demo figcaption { min-height: 4.8em }
+#demo img, .recording img { display: block; width: 100%; height: auto; background: var(--night); border: 1px solid var(--edge); border-radius: 12px }
+.keys { margin: 18px 2px 10px; font-size: 15px }
+.keys kbd { font-size: .95em; letter-spacing: .02em; white-space: normal }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 28px 0 0; padding: 0; list-style: none; font-size: 15px; color: var(--ink) }
+.facts li::before { content: "✓"; margin-right: 8px; color: var(--gold) }
 .disclaimer { margin-top: 14px; font-size: 13px; text-align: center }
 
 /* Older browsers and printed copies show every example. */
 @supports not selector(:has(*)) {
-  .modes, .choices { display: none }
-  figure { margin-block: 1em }
-  legend { position: static; width: auto; height: auto; clip-path: none }
+  .modes { display: none }
+  #demo figure { margin-block: 1.5em }
 }
 @supports selector(:has(*)) {
   @media screen {
-    .examples, figure { display: none }
-    #demo:has(#typing:checked) #show-typing,
-    #demo:has(#names:checked) #show-names,
-    #demo:has(#voice:checked) #show-voice,
-    .examples:has(#mixed:checked) #show-mixed,
-    .examples:has(#typo:checked) #show-typo,
-    .examples:has(#city:checked) #show-city,
-    .examples:has(#known:checked) #show-known,
-    .examples:has(#empty:checked) #show-empty,
-    .examples:has(#project:checked) #show-project,
-    .examples:has(#literal:checked) #show-literal { display: block }
+    #demo figure { display: none }
+    #demo:has(#ex-typing:checked) #show-typing,
+    #demo:has(#ex-names:checked) #show-names,
+    #demo:has(#ex-sentence:checked) #show-sentence { display: block }
   }
 }
 
 .block { border-top: 1px solid var(--edge); padding: clamp(42px, 5vw, 76px) 0 }
 .intro-line { max-width: 70ch; margin: 18px 0 38px }
+.split p { margin-top: 18px; font-size: 18px }
+.points { margin: 24px 0 0; padding: 0; list-style: none; color: var(--muted) }
+.points li { padding: 11px 0; border-top: 1px solid var(--edge) }
+.sources { margin: 0; padding: 6px 26px; list-style: none; background: #191815; border: 1px solid var(--edge); border-radius: 18px }
+.sources li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; padding: 15px 0 }
+.sources li + li { border-top: 1px solid var(--edge) }
+.sources span { color: var(--muted); font-size: 15px }
+.exgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px }
+.ex { min-width: 0; padding: 18px 20px 20px; background: #191815; border: 1px solid var(--edge); border-radius: 16px }
+.ex p { font-size: 14px }
+.ex p kbd { white-space: normal; overflow-wrap: anywhere }
+.ex strong { display: block; margin: 12px 0 8px; font-size: 21px; font-weight: 600; line-height: 1.35 }
+.ex b { color: var(--accent) }
+.ex small { display: block; letter-spacing: 0; font-family: inherit }
+.more { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 5%; margin: 30px 0 26px }
+.more div { padding: 17px 0; border-top: 1px solid var(--edge) }
+.more dt { font-weight: 650 }
+.more dd { margin: 4px 0 0; color: var(--muted); font-size: 16px }
 .grid, .loop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px }
 .loop-card {
   padding: 24px;
@@ -178,11 +181,11 @@ footer span { margin-right: auto }
 
 @media (max-width: 890px) {
   header, main, footer { max-width: 610px }
-  .hero, .grid, .loop-grid, .install { grid-template-columns: 1fr; gap: 28px }
+  .hero, .grid, .loop-grid, .install, .split { grid-template-columns: 1fr; gap: 28px }
   h1 { font-size: clamp(36px, 10.4vw, 65px) }
   .hero { padding-block: 46px }
   #demo { padding: 18px }
-  .display code { font-size: clamp(16px, 5.3vw, 28px) }
+  #demo figcaption { min-height: 0 }
   article { gap: 10px }
   article svg { margin-bottom: 4px }
   .install { gap: 22px }
@@ -193,18 +196,16 @@ footer span { margin-right: auto }
   .brand { font-size: 20px; gap: 8px }
   .brand img { width: 34px; height: 34px }
   nav, .actions { gap: 14px; font-size: 14px }
-  nav a:nth-child(-n+2) { display: none }
+  nav a:nth-child(-n+7) { display: none }
   .eyebrow { gap: 10px; font-size: 12px }
   .intro p { font-size: 17px }
   .actions { margin-top: 24px }
   .button { padding: 12px 15px }
   #demo { padding: 12px; border-radius: 18px }
-  .modes label, .choices label { font-size: 13px }
-  .choices label { padding-inline: 9px }
-  .display { padding: 16px }
-  .result { font-size: clamp(18px, 5.6vw, 24px) }
-  small { font-size: 11px }
-  figcaption { font-size: 14px; min-height: 4.65em; margin: 12px 4px 0 }
+  .modes label { font-size: 14px }
+  figcaption { font-size: 14px; margin: 12px 4px 0 }
+  .more { grid-template-columns: 1fr }
+  .sources { padding: 4px 18px }
   .disclaimer { font-size: 12px }
   pre { padding: 16px }
   footer span { flex-basis: 100% }
@@ -213,8 +214,8 @@ footer span { margin-right: auto }
   input:checked + label { outline: 2px solid Highlight; text-decoration: underline }
 }
 @media print {
-  .modes, .choices, .actions, nav { display: none }
-  .hero, .grid, .install { display: block }
+  .modes, .actions, nav { display: none }
+  .hero, .grid, .install, .split { display: block }
   figure, article { margin-block: 1em; break-inside: avoid }
   body { print-color-adjust: exact }
 }
