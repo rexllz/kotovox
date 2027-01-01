@@ -5,14 +5,14 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111b20">
-  <meta name="description" content="打字与离线听写合二为一的 Linux Fcitx 5 输入法：拼音英文混输、原框语音听写、共享词表与双向学习，全部在本地 CPU 运行。">
-  <title>Kotovox · 打字与离线听写合一，而且相互学习</title>
+  <meta name="theme-color" content="#12110f">
+  <meta name="description" content="Linux 上的 Fcitx 5 输入法，打字和离线听写都在里面：拼音英文混输，在原来的输入框里听写，两边共用一份词表、互相学习，全部在本机 CPU 上运行。">
+  <title>Kotovox · Linux 上的拼音、英文和听写输入法</title>
   <link rel="canonical" href="https://rexllz.github.io/kotovox/zh.html">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://rexllz.github.io/kotovox/zh.html">
-  <meta property="og:title" content="Kotovox · 打字与离线听写合一，而且相互学习">
-  <meta property="og:description" content="打字与离线听写合二为一的 Linux Fcitx 5 输入法：拼音英文混输、原框语音听写、共享词表与双向学习，全部在本地 CPU 运行。">
+  <meta property="og:title" content="Kotovox · Linux 上的拼音、英文和听写输入法">
+  <meta property="og:description" content="Linux 上的 Fcitx 5 输入法，打字和离线听写都在里面：拼音英文混输，在原来的输入框里听写，两边共用一份词表、互相学习，全部在本机 CPU 上运行。">
   <meta property="og:image" content="https://rexllz.github.io/kotovox/preview.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
@@ -42,9 +42,10 @@
 <main>
   <div class="hero">
     <section class="intro">
-      <div class="eyebrow"><span>开发者预览版</span> Linux · Fcitx 5</div>
-      <h1>打字、说话都行，<br><em>互相学习，全程离线。</em></h1>
-      <p>给 Linux 用的拼音、英文和听写输入法。中英文一口气打完，或者按住 <kbd>右 Alt</kbd>，在同一个输入框里直接说。</p>
+      <h1>Linux 上的拼音、英文和听写输入法</h1>
+      <p class="slogan">打字、说话都行，两边互相学习，全程离线。</p>
+      <p>中英文一口气打完，或者按住 <kbd>右 Alt</kbd>，在同一个输入框里直接说。</p>
+      <p class="stage">用于 Fcitx 5，目前是开发者预览版。</p>
       <div class="actions">
         <a class="button" href="#install">安装到 Linux ↓</a>
         <a href="#measurements">查看实测</a>
@@ -82,7 +83,7 @@
   </div>
 
   <section id="examples" class="block">
-    <h2>同样的按键，出来的就是你要的</h2>
+    <h2>输入什么，出来什么</h2>
     <p class="intro-line">你打的、说的，和它给出的首选。</p>
     <div class="exgrid">
       <div class="ex"><p>输入 <kbd>zhegefunctionyouwenti</kbd></p><strong lang="zh-Hans">这个<b>function</b>有问题</strong><small>夹在拼音里的英文照样认得</small></div>
@@ -99,7 +100,7 @@
 
   <section id="voice" class="block split">
     <div>
-      <h2>中文英文，一句话说完</h2>
+      <h2>按住右 Alt，中英文一起说</h2>
       <p>按住 <kbd>右 Alt</kbd> 说话。字会边说边出现，说到后面，前面听错的会自己改过来。松开按键，文字就在输入框里了。</p>
       <ul class="points">
         <li><strong>一句话里中英混说</strong>，标点和大小写一起出来。</li>
@@ -118,21 +119,18 @@
   </section>
 
   <section id="loop" class="block">
-    <h2>一个工具，打字与语音双向学习</h2>
-    <p class="intro-line">不必再用剪贴板把独立听写软件硬拼在输入法外面。Kotovox 把打字和语音放进同一个 Fcitx 5 引擎，共享同一个本地小语言模型（Evil-1）、同一份词表和最近八轮话题上下文。</p>
-    <div class="loop-grid">
-      <article class="loop-card">
-        <span class="step-tag">01 · 打字 → 帮语音</span>
+    <h2>打字和听写互相学习</h2>
+    <p class="intro-line">打字和听写在同一个 Fcitx 5 引擎里，不用再借剪贴板把单独的听写软件接到输入法上。两边共用一个本地小语言模型（Evil-1）、一份词表和最近八轮的话题上下文。</p>
+    <div class="rows">
+      <article>
         <h3>你打过的词，说话时更好认</h3>
         <p>你在输入框里打过的项目名、英文术语与大小写偏好会进入共享词表与前文记忆；下一次开口提到它们时，语音模型 X-ASR 与 Evil-1 更容易选对拼写。</p>
       </article>
-      <article class="loop-card">
-        <span class="step-tag">02 · 同框 · 共用模型</span>
+      <article>
         <h3>就在同一个输入框里说</h3>
         <p>按住 <kbd>右 Alt</kbd> 边说边看预览、松开直接通过 Fcitx 上屏，不经过剪贴板中转。负责拼音排序的 Evil-1 会结合你刚写下的前文，一起帮语音选出更准确的候选。</p>
       </article>
-      <article class="loop-card">
-        <span class="step-tag">03 · 改词 → 反哺双方</span>
+      <article>
         <h3>随手改一次，打字和听写一起记住</h3>
         <p>听写把 <strong>Kotovox</strong> 误写成 <code>code box</code>？直接在原框改好按 <kbd>回车</kbd>。当应用传回编辑内容时，打字和后续听写都会记住不同前文对应的写法（基础模型权重不变）。</p>
       </article>
@@ -141,7 +139,7 @@
 
   <section id="names" class="block split">
     <div>
-      <h2>它本来就认识你的名字</h2>
+      <h2>项目名会自己从电脑里找</h2>
       <p>没有哪个语音模型听说过你的项目。你一开口，Kotovox 就去查这台电脑上的名字，留意你有没有说到。不需要任何设置。</p>
       <p>它只看名字，不看项目里的内容，也不保存这份名单。打字要用的话，<code>kotovox words --scan 文件夹</code> 会从项目里列出常用名字，由你决定留下哪些。</p>
     </div>
@@ -155,23 +153,20 @@
   </section>
 
   <section id="features" class="block">
-    <h2>专为中英混输与日常听写打磨</h2>
+    <h2>选词、听写和改词</h2>
     <p class="intro-line">打字解码直接在 Fcitx 5 内运行；语音引擎隔离在独立进程中，空闲五分钟自动退出，不拖慢打字。</p>
-    <div class="grid">
+    <div class="rows">
       <article>
-        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM6 10h1m2 0h1m2 0h1m2 0h1m2 0h.1M8 14h8"/></svg>
         <h3>整句选词</h3>
         <p>相邻字母按反也有机会选对。整句里有一个字不对，按 Page Down 看看下一页，可能不必重打。</p>
         <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.zh.md#翻页选整句">看候选窗实图 ↗</a>
       </article>
       <article>
-        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24"><path d="M3 11v2m4-6v10m5-14v18m5-14v10m4-6v2"/></svg>
         <h3>保留原话</h3>
         <p>边说边看预览，松开上屏，按 Esc 取消。即使你说到一半改口，原话模式也会保留识别到的重复和改口。</p>
         <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.zh.md#语音升级和卸载">听写方式 ↗</a>
       </article>
       <article>
-        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24"><path d="M4 6h16v12H4zm4-3v6m8 6v6M8 12h8"/></svg>
         <h3>同一个音，两种写法</h3>
         <p>在原输入框改好名字，再按回车。应用能传回编辑内容时，Kotovox 可以学习什么时候该写项目名，什么时候保留普通词。</p>
         <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.zh.md#听写如何利用上下文">它会记住什么 ↗</a>
@@ -180,7 +175,7 @@
   </section>
 
   <section id="more" class="block">
-    <h2>更多功能</h2>
+    <h2>其他功能</h2>
     <dl class="more">
       <div><dt>忘掉一个词</dt><dd>选中学错的词，按 <kbd>Ctrl</kbd> + <kbd>Delete</kbd>。</dd></div>
       <div><dt>数字和单位</dt><dd>文字里已经有 <code>96kHz</code> 时，说「九十六千赫兹」可以再写成 <code>96kHz</code>。</dd></div>
@@ -201,7 +196,7 @@
   <section id="measurements" class="block">
     <h2>一台 Linux 电脑上的实测</h2>
     <p class="intro-line">三个测试各自衡量不同的环节。硬件、后台负载、语速和口音都会影响结果。</p>
-    <div class="grid">
+    <div class="rows figures">
       <article>
         <h3>打字 · P95</h3>
         <div class="metric">4.09<span>ms</span></div>

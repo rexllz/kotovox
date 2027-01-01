@@ -27,15 +27,15 @@ An input method for people who write Chinese and English on Linux. Type Pinyin a
 
 Both are recordings of version 0.1.0 without personal words. Everything runs offline on your processor, with no graphics card, account or cloud service. Two small models do the work: **Evil-1**, a language model that turns Pinyin into sentences, and **X-ASR**, a speech model for the optional dictation. Typing and speech share the same vocabulary and context.
 
-### One tool, two-way learning
+### Typing and dictation learn from each other
 
-Most setups bolt a separate speech tool onto an input method through the clipboard, with two disconnected vocabularies. Kotovox runs typing and dictation inside the same Fcitx 5 engine:
+Most setups add a separate speech tool that passes its text to the input method through the clipboard, and the two vocabularies know nothing of each other. Kotovox runs typing and dictation inside the same Fcitx 5 engine:
 
 | Direction | How it works in practice |
 |---|---|
-| **Typing → Voice** | Project names and English terms you type, or already wrote in the line, join the shared vocabulary. That helps X-ASR and Evil-1 recognize them when you speak. |
-| **Voice → Same field** | Hold <kbd>Right Alt</kbd> to dictate directly into the same text box — no clipboard bridge. The Evil-1 typing model scores X-ASR speech candidates against your surrounding sentence. |
-| **In-place edit → Both** | Fix a misheard word like `code box` → **Kotovox** and press <kbd>Enter</kbd>. When the app exposes the edit, both typing and future dictation learn which spelling fits each context. |
+| **Typing helps dictation** | Project names and English terms you type, or already wrote in the line, join the shared vocabulary. That helps X-ASR and Evil-1 recognize them when you speak. |
+| **You speak in the same field** | Hold <kbd>Right Alt</kbd> to dictate directly into the same text box, without the clipboard. The Evil-1 typing model scores X-ASR speech candidates against your surrounding sentence. |
+| **Fix it once, and both remember** | Fix a misheard word like `code box` → **Kotovox** and press <kbd>Enter</kbd>. When the app exposes the edit, both typing and future dictation learn which spelling fits each context. |
 
 | Type this | Example result |
 |---|---|
