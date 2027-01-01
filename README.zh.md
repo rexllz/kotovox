@@ -19,7 +19,11 @@
   <a href="#致谢">致谢</a>
 </p>
 
-拼音、英文和项目名一口气打完；装上听写后，按住 <kbd>右 Alt</kbd> 就在同一个输入框里直接说。打字和语音共享同一套语言模型（Evil-1）、同一份词表和前文语境，全程本机 CPU 离线运行。
+给在 Linux 上写中文和英文的人用的输入法。拼音、英文和项目名一口气打完；装上听写后，按住 <kbd>右 Alt</kbd> 就在同一个输入框里直接说。
+
+![输入框里已有「这个function有问题」，正在输入 yongrustxieapi，首选是「用Rust写API」](docs/images/typing-mixed.png)
+
+全程离线，只用本机 CPU。背后是两个小模型：**Evil-1** 是把拼音变成句子的语言模型，**X-ASR** 是可选听写用的语音模型。打字和语音共享同一份词表和前文。
 
 ### 一个工具，打字与语音双向学习
 
@@ -53,7 +57,15 @@
 - **只装打字，约 101 MiB。** `./install.sh` 安装中英混输、Evil-1 和雾凇拼音词典。
 - **加上听写，共约 273 MiB。** `./install.sh --voice` 同时安装 X-ASR。两种体积都不含构建缓存和个人数据。
 
-**安装要求**包括 Linux、Git、Rust 1.90+、C++20 编译器、`pkg-config`、Fcitx 5.1.13+ 开发文件、Bash、基础文件工具、`sha256sum`、`curl`、`tar` 和 `gzip`。**听写**还需要 Rust 1.94+、ALSA 开发文件和 `bzip2`。在 Arch Linux 或 CachyOS 上，相关软件包包括 `gcc`、`pkgconf`、`fcitx5`，以及听写用的 `alsa-lib`。
+**安装要求**包括 Linux、Git、Rust 1.90+、C++20 编译器、`pkg-config`、Fcitx 5.1.13+ 开发文件、Bash、基础文件工具、`sha256sum`、`curl`、`tar` 和 `gzip`。**听写**还需要 Rust 1.94+、ALSA 开发文件和 `bzip2`。第一次用 Fcitx 5，请先[把它设置好](https://fcitx-im.org/wiki/Setup_Fcitx_5/zh-cn)，再安装系统需要的软件包：
+
+| 系统 | 软件包（已含听写所需） |
+|---|---|
+| Arch Linux、CachyOS | `sudo pacman -S --needed git gcc pkgconf fcitx5 fcitx5-configtool alsa-lib` |
+| Fedora 43 或更新 | `sudo dnf install git gcc-c++ pkgconf fcitx5-devel fcitx5-configtool alsa-lib-devel bzip2` |
+| Ubuntu 26.04 或更新 | `sudo apt install git curl g++ pkg-config fcitx5 fcitx5-config-qt libfcitx5core-dev fcitx5-modules-dev libasound2-dev bzip2` |
+
+如果系统自带的 Rust 版本太旧，请从 [rustup.rs](https://rustup.rs) 安装。Debian 13 的 Fcitx 是 5.1.12，目前还不够新，无法构建。
 
 ```sh
 git clone https://github.com/rexllz/kotovox.git
@@ -104,7 +116,7 @@ cd kotovox
 **开发者预览版。** 已在 CachyOS、niri、Wayland 和 Fcitx 5.1.25 上验证。同一台机器上的 Alpine Linux 3.25 隔离环境也通过了离线安装、升级、卸载和缩放后的 GTK 3 XIM 回放测试。以下测试负载不同，换一台机器或换一个人说话，结果也会变化。
 
 - **[项目名](docs/benchmarks.md#project-names)。** 前文提到项目名后，12 个虚构名称的首选全部保留了正确的大小写。清空前文和个人词表后，命中 0 个。
-- **[打字延迟](docs/benchmarks.md#comparing-the-same-work-under-contention)。** 固定 4 个核心，每轮转换 862 键。无竞争线程时 P95 为 **4.09 毫秒**，另有 4 个线程持续计算时为 **13.28–13.45 毫秒**，超过 10 毫秒目标。不含绘制。
+- **[打字延迟](docs/benchmarks.md#comparing-the-same-work-under-contention)。** 固定 4 个核心，每轮转换 862 键。无竞争线程时，95% 的转换不超过 **4.09 毫秒**，另有 4 个线程持续计算时为 **13.28–13.45 毫秒**，超过 10 毫秒目标。不含绘制。
 - **[语速与准确率](docs/benchmarks.md#speech-rate-and-pauses)。** 18 人的 2,606 段纯中文录音，整体字符错误率 **5.71%**。其中每秒 6 字及以上的 294 段为 **7.16%**。
 - **[拼接长句](docs/benchmarks.md#short-clips-and-joined-speech)。** 61 段测试录音中，最后一次解码耗时中位数 **173 毫秒**，P95 为 **342 毫秒**。[松键到绘制](docs/benchmarks.md#release-to-application-drawing)另测。
 

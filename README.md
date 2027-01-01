@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="README.zh.md">简体中文</a> ·
-  <a href="https://rexllz.github.io/kotovox/">Try the interactive demo</a> ·
+  <a href="https://rexllz.github.io/kotovox/">See examples</a> ·
   <a href="#install">Install</a> ·
   <a href="docs/guide.md">Guide</a> ·
   <a href="#what-has-been-measured">Benchmarks</a> ·
@@ -19,7 +19,11 @@
   <a href="#acknowledgments">Credits</a>
 </p>
 
-Type Pinyin and English in one go, or hold <kbd>Right Alt</kbd> to dictate in the very same field. Both share one language model (Evil-1), one vocabulary and the same context on your CPU, offline.
+An input method for people who write Chinese and English on Linux. Type Pinyin and English in one go, or hold <kbd>Right Alt</kbd> and speak into the same field.
+
+![这个function有问题 is already in the field. Typing yongrustxieapi offers 用Rust写API as the first choice](docs/images/typing-mixed.png)
+
+Everything runs offline on your processor. Two small models do the work: **Evil-1**, a language model that turns Pinyin into sentences, and **X-ASR**, a speech model for the optional dictation. Typing and speech share the same vocabulary and context.
 
 ### One tool, two-way learning
 
@@ -65,8 +69,15 @@ The first row uses only lowercase letters. Kotovox restores the case of Rust and
 **To build**, you need Linux, Git, Rust 1.90+, a C++20 compiler, `pkg-config`,
 Fcitx 5.1.13+ development files, Bash, basic file utilities, `sha256sum`, `curl`,
 `tar` and `gzip`. **Voice** needs Rust 1.94+, ALSA development files and `bzip2`.
-On Arch Linux and CachyOS, the relevant packages include `gcc`, `pkgconf`,
-`fcitx5` and, for voice, `alsa-lib`.
+New to Fcitx 5? [Set it up first](https://fcitx-im.org/wiki/Setup_Fcitx_5), then install what your system needs:
+
+| System | Packages, including those for voice |
+|---|---|
+| Arch Linux, CachyOS | `sudo pacman -S --needed git gcc pkgconf fcitx5 fcitx5-configtool alsa-lib` |
+| Fedora 43 or newer | `sudo dnf install git gcc-c++ pkgconf fcitx5-devel fcitx5-configtool alsa-lib-devel bzip2` |
+| Ubuntu 26.04 or newer | `sudo apt install git curl g++ pkg-config fcitx5 fcitx5-config-qt libfcitx5core-dev fcitx5-modules-dev libasound2-dev bzip2` |
+
+If the packaged Rust is older, get it from [rustup.rs](https://rustup.rs). Debian 13 has Fcitx 5.1.12, which is too old to build Kotovox for now.
 
 ```sh
 git clone https://github.com/rexllz/kotovox.git
@@ -142,7 +153,7 @@ The following checks use different workloads. They do not predict accuracy
 for a new speaker or latency on another computer.
 
 - **[Project names](docs/benchmarks.md#project-names).** With the name in preceding text, all 12 invented names kept their capitalization on the first candidate. Without that context or saved spellings, none did.
-- **[Typing latency](docs/benchmarks.md#comparing-the-same-work-under-contention).** 862 conversions per run on four cores. P95 was **4.09 ms** without competing threads and **13.28–13.45 ms** with four. The latter exceeds the 10 ms goal. Drawing is excluded.
+- **[Typing latency](docs/benchmarks.md#comparing-the-same-work-under-contention).** 862 conversions per run on four cores. 95 of 100 took less than **4.09 ms** without competing threads and **13.28–13.45 ms** with four. The latter exceeds the 10 ms goal. Drawing is excluded.
 - **[Speech rate](docs/benchmarks.md#speech-rate-and-pauses).** Across 2,606 Chinese-only clips from 18 speakers, character error was **5.71%** overall and **7.16%** for the 294 clips at six or more characters per second.
 - **[Joined speech](docs/benchmarks.md#short-clips-and-joined-speech).** For 61 test recordings, final decoding took **173 ms** at the median and **342 ms** at P95. [Time to paint](docs/benchmarks.md#release-to-application-drawing) is measured separately.
 
