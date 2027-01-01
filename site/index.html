@@ -32,6 +32,7 @@
     <a href="#voice">Dictation</a>
     <a href="#loop">Two-way learning</a>
     <a href="#names">Names</a>
+    <a href="#models">Models</a>
     <a href="#more">All features</a>
     <a href="#install">Install</a>
     <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.md">Guide</a>
@@ -191,6 +192,55 @@
       <div><dt>Your data</dt><dd>What it learned stays on this computer, and you can clear it at any time.</dd></div>
     </dl>
     <p><a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.md">All keys and settings in the guide ↗</a></p>
+  </section>
+
+  <section id="models" class="block">
+    <h2>Two small models, both on your processor</h2>
+    <p class="intro-line">One writes, one listens, and for dictation they decide together. No graphics card is needed.</p>
+    <div class="rows">
+      <article>
+        <h3>Evil-1, for sentences</h3>
+        <p>A language model by tsubaki39 with 76 million parameters, 81 MB on disk. It reads character by character and judges which sentence fits what you already wrote.</p>
+        <a href="https://huggingface.co/tsubaki39/Evil-1">Evil-1 ↗</a>
+      </article>
+      <article>
+        <h3>X-ASR, for dictation</h3>
+        <p>A speech model by Gilgamesh-J for Chinese and English, also mixed in one sentence. Optional, 175 MB.</p>
+        <a href="https://github.com/Gilgamesh-J/X-ASR">X-ASR ↗</a>
+      </article>
+      <article>
+        <h3>Hearing and understanding at once</h3>
+        <p>Each guess gets two scores: how well it fits the sound, from X-ASR, and how well it reads, from Evil-1. 线程 and 现成 sound alike, and the rest of the sentence decides.</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/design.md#hearing-and-understanding-at-the-same-time">How they decide ↗</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="engine" class="block">
+    <h2>A Rust engine written for typing</h2>
+    <p class="intro-line">Evil-1 runs in an engine of our own. Its only outside library maps files into memory.</p>
+    <div class="rows">
+      <article>
+        <h3>Only the new key is calculated</h3>
+        <p>What earlier keys led to is kept, and the next key adds a few steps to it. That takes about 1.5 ms at the median. Calculating a whole sentence from the start takes 18 ms.</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/benchmarks.md#results-on-one-machine">Measurements ↗</a>
+      </article>
+      <article>
+        <h3>Built around the processor</h3>
+        <p>Up to four candidates share each pass over the weights, so memory is read once. There are versions for AVX-512 and AVX2 and a plain one, and tests check that all three give the same result.</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/design.md#the-language-model">How the engine works ↗</a>
+      </article>
+      <article>
+        <h3>Quick while the computer is busy</h3>
+        <p>If one thread is held up, the others take over its work. With four other threads calculating, 95 of 100 conversions now finish within 13.5 ms. Before, it was about 70 ms.</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/benchmarks.md#comparing-the-same-work-under-contention">Before and after ↗</a>
+      </article>
+      <article>
+        <h3>Dictation runs on its own</h3>
+        <p>Speech has its own process, so a problem there does not stop your typing. Since it moved from a general speech runtime to our own Rust decoder, its program is 5.1 MB instead of 32.9 and needs less than half the processor time. The model itself runs on the Rust library rten.</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/benchmarks.md#time-and-memory">Before and after ↗</a>
+      </article>
+    </div>
   </section>
 
   <section id="measurements" class="block">

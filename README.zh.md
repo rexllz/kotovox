@@ -67,6 +67,12 @@
 
 [全部按键和设置](docs/guide.zh.md)
 
+### 模型和引擎
+
+- **两个小模型。** tsubaki39 的 [Evil-1](https://huggingface.co/tsubaki39/Evil-1) 有 7,600 万参数，占 81 MB，判断哪一句和你前面写的最通顺。Gilgamesh-J 的 [X-ASR](https://github.com/Gilgamesh-J/X-ASR) 占 175 MB，一句话里混着中英文也能听。听写时，[每个猜测由两个模型一起打分](docs/design.md#hearing-and-understanding-at-the-same-time)。
+- **专为打字写的 Rust 引擎。** 前面按键算过的结果都留着，只算新的一键，[中位数约 1.5 毫秒](docs/benchmarks.md#results-on-one-machine)。AVX-512、AVX2 和普通处理器的版本结果相同。
+- **电脑忙的时候也跟手。** 一个线程被拖住，别的线程就接手。另有 4 个线程在持续计算时，95% 的转换在 13.5 毫秒内完成，[改进前约 70 毫秒](docs/benchmarks.md#comparing-the-same-work-under-contention)。
+
 ## 安装
 
 **x86-64 电脑**需要已经能用的 Fcitx 5.1.12 或更高版本，例如 Debian 13、Ubuntu 26.04、Fedora 43 和 Arch Linux。第一次用 Fcitx 5，请先[把它设置好](https://fcitx-im.org/wiki/Setup_Fcitx_5/zh-cn)。不需要编译：

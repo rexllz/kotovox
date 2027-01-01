@@ -32,6 +32,7 @@
     <a href="#voice">听写</a>
     <a href="#loop">双向学习</a>
     <a href="#names">认识名字</a>
+    <a href="#models">模型</a>
     <a href="#more">全部功能</a>
     <a href="#install">安装</a>
     <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.zh.md">指南</a>
@@ -191,6 +192,55 @@
       <div><dt>你的数据</dt><dd>学到的词只存在这台电脑上，随时可以清除。</dd></div>
     </dl>
     <p><a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.zh.md">全部按键和设置见使用指南 ↗</a></p>
+  </section>
+
+  <section id="models" class="block">
+    <h2>两个小模型，都在你的处理器上跑</h2>
+    <p class="intro-line">一个管写，一个管听，听写时一起做决定。不需要显卡。</p>
+    <div class="rows">
+      <article>
+        <h3>Evil-1：把拼音变成句子</h3>
+        <p>tsubaki39 训练的语言模型，7,600 万参数，文件 81 MB。它逐字往下读，判断哪一句和你前面写的最通顺。</p>
+        <a href="https://huggingface.co/tsubaki39/Evil-1">Evil-1 ↗</a>
+      </article>
+      <article>
+        <h3>X-ASR：听写</h3>
+        <p>Gilgamesh-J 的中英文语音模型，一句话里混着说也能听。可选安装，175 MB。</p>
+        <a href="https://github.com/Gilgamesh-J/X-ASR">X-ASR ↗</a>
+      </article>
+      <article>
+        <h3>边听边理解</h3>
+        <p>每个猜测都有两个分数：X-ASR 看像不像听到的声音，Evil-1 看读起来通不通顺。“线程”和“现成”听着差不多，由整句话来决定写哪个。</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/design.md#hearing-and-understanding-at-the-same-time">两个模型怎么配合（英文） ↗</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="engine" class="block">
+    <h2>专为打字写的 Rust 引擎</h2>
+    <p class="intro-line">Evil-1 跑在我们自己写的引擎里，唯一的外部库只负责把文件映射进内存。</p>
+    <div class="rows">
+      <article>
+        <h3>每按一键，只算新的部分</h3>
+        <p>前面按键算过的结果都留着，新的一键只补几步，中位数约 1.5 毫秒。整句从头算要 18 毫秒。</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/benchmarks.md#results-on-one-machine">实测数据（英文） ↗</a>
+      </article>
+      <article>
+        <h3>按处理器的特点来写</h3>
+        <p>最多四个候选一起过一遍权重，内存只读一次。AVX-512、AVX2 和普通处理器各有一个版本，测试会检查三者结果相同。</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/design.md#the-language-model">引擎怎么工作（英文） ↗</a>
+      </article>
+      <article>
+        <h3>电脑忙的时候也跟手</h3>
+        <p>一个线程被拖住，别的线程就接手它的活。另有 4 个线程在持续计算时，95% 的转换在 13.5 毫秒内完成，改进前约 70 毫秒。</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/benchmarks.md#comparing-the-same-work-under-contention">前后对比（英文） ↗</a>
+      </article>
+      <article>
+        <h3>听写单独运行</h3>
+        <p>语音有自己的进程，出了问题也不影响打字。从通用语音运行库换成自己写的 Rust 解码器以后，程序从 32.9 MB 减到 5.1 MB，处理器时间不到原来的一半。模型本身由 Rust 库 rten 运行。</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/benchmarks.md#time-and-memory">前后对比（英文） ↗</a>
+      </article>
+    </div>
   </section>
 
   <section id="measurements" class="block">

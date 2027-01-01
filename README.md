@@ -78,6 +78,12 @@ The first row uses only lowercase letters. Kotovox restores the case of Rust and
 
 [All keys and settings](docs/guide.md)
 
+### Models and engine
+
+- **Two small models.** [Evil-1](https://huggingface.co/tsubaki39/Evil-1) by tsubaki39 has 76 million parameters and takes 81 MB. It judges which sentence fits what you already wrote. [X-ASR](https://github.com/Gilgamesh-J/X-ASR) by Gilgamesh-J hears Chinese and English in one sentence, in 175 MB. For dictation, [both score every guess](docs/design.md#hearing-and-understanding-at-the-same-time).
+- **A Rust engine for typing.** It keeps what earlier keys led to and calculates only the new one, in [about 1.5 ms at the median](docs/benchmarks.md#results-on-one-machine). Versions for AVX-512, AVX2 and other processors give the same result.
+- **Quick under load.** Threads take over the work of one that is held up. With four other threads calculating, 95 of 100 conversions finish within 13.5 ms, [down from about 70](docs/benchmarks.md#comparing-the-same-work-under-contention).
+
 ## Install
 
 **On an x86-64 PC** you need a working Fcitx 5.1.12 or newer, as in Debian 13,
