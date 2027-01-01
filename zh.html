@@ -28,8 +28,12 @@
 <header>
   <a class="brand" href="zh.html"><img src="logo.svg" alt="" width="44" height="44">Kotovox</a>
   <nav>
+    <a href="#examples">例子</a>
+    <a href="#voice">听写</a>
     <a href="#loop">双向学习</a>
-    <a href="#features">功能</a>
+    <a href="#names">认识名字</a>
+    <a href="#more">全部功能</a>
+    <a href="#install">安装</a>
     <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.zh.md">指南</a>
     <a href="index.html" lang="en" hreflang="en">English</a>
     <a href="https://github.com/rexllz/kotovox">GitHub ↗</a>
@@ -40,116 +44,79 @@
     <section class="intro">
       <div class="eyebrow"><span>开发者预览版</span> Linux · Fcitx 5</div>
       <h1>打字、说话都行，<br><em>互相学习，全程离线。</em></h1>
-      <p>在同一个输入框里，拼音和英文一口气打完，按住 <kbd>右 Alt</kbd> 就能直接说。你打过的名字能帮到听写，听写后改过的词也能帮到打字和下次听写。全部在本机 CPU 上运行。</p>
+      <p>给 Linux 用的拼音、英文和听写输入法。中英文一口气打完，或者按住 <kbd>右 Alt</kbd>，在同一个输入框里直接说。</p>
       <div class="actions">
         <a class="button" href="#install">安装到 Linux ↓</a>
         <a href="#measurements">查看实测</a>
       </div>
+      <ul class="facts" aria-label="一句话概括"><li>不需要显卡</li><li>不需要账号</li><li>不用云端</li><li>不占剪贴板</li></ul>
     </section>
     <div class="showcase">
       <fieldset id="demo" tabindex="-1">
-        <legend>选择输入场景</legend>
+        <legend>选择打字例子</legend>
         <div class="modes">
-          <input type="radio" id="typing" name="mode" aria-controls="show-typing" checked><label for="typing">打字</label>
-          <input type="radio" id="names" name="mode" aria-controls="show-names"><label for="names">上下文</label>
-          <input type="radio" id="voice" name="mode" aria-controls="show-voice"><label for="voice">听写</label>
+          <input type="radio" id="ex-typing" name="example" aria-controls="show-typing" checked><label for="ex-typing">中英混输</label>
+          <input type="radio" id="ex-names" name="example" aria-controls="show-names"><label for="ex-names">项目名</label>
+          <input type="radio" id="ex-sentence" name="example" aria-controls="show-sentence"><label for="ex-sentence">整句重选</label>
         </div>
-        <fieldset class="examples" id="show-typing" aria-live="polite">
-          <legend>打字 · 选择例子</legend>
-          <div class="choices">
-            <input type="radio" id="mixed" name="typing-sample" aria-controls="show-mixed" checked><label for="mixed">中英混输</label>
-            <input type="radio" id="typo" name="typing-sample" aria-controls="show-typo"><label for="typo">手误</label>
-            <input type="radio" id="city" name="typing-sample" aria-controls="show-city"><label for="city">分音节</label>
-          </div>
-          <figure id="show-mixed">
-            <div class="display">
-              <small>按键</small>
-              <code>zhege<em>function</em>youwenti</code>
-              <div class="press"><kbd>空格 ↓</kbd></div>
-              <small>首选</small>
-              <div class="result" lang="zh-Hans">这个<em>function</em>有问题</div>
-            </div>
-            <figcaption>保留中间的英文单词，把两边的拼音转成中文。</figcaption>
-          </figure>
-          <figure id="show-typo">
-            <div class="display">
-              <small>按键</small>
-              <code>ni<em>ah</em>o</code>
-              <div class="press"><kbd>空格 ↓</kbd></div>
-              <small>首选</small>
-              <div class="result" lang="zh-Hans">你<em>好</em></div>
-            </div>
-            <figcaption>把 h 和 a 的顺序打反了，「你好」仍有机会排在第一位。</figcaption>
-          </figure>
-          <figure id="show-city">
-            <div class="display">
-              <small>按键</small>
-              <code>woxiangquxi<em>'</em>an</code>
-              <div class="press"><kbd>空格 ↓</kbd></div>
-              <small>首选</small>
-              <div class="result" lang="zh-Hans">我想去<em>西安</em></div>
-            </div>
-            <figcaption>在 xi 和 an 之间加上英文单引号，让「西安」读作两个音节。</figcaption>
-          </figure>
-        </fieldset>
-        <fieldset class="examples" id="show-names" aria-live="polite">
-          <legend>上下文 · 选择例子</legend>
-          <div class="choices">
-            <input type="radio" id="known" name="names-sample" aria-controls="show-known" checked><label for="known">前文提过</label>
-            <input type="radio" id="empty" name="names-sample" aria-controls="show-empty"><label for="empty">空白输入框</label>
-          </div>
-          <figure id="show-known">
-            <div class="display">
-              <small>按键</small>
-              <code>dakai<em>axonping</em></code>
-              <div class="press"><kbd>空格 ↓</kbd></div>
-              <small>首选</small>
-              <div class="result" lang="zh-Hans">打开<em>AxonPing</em></div>
-            </div>
-            <figcaption>光标前写着「现在我们使用 AxonPing，」。这次输入全小写也能沿用项目名的大小写。</figcaption>
-          </figure>
-          <figure id="show-empty">
-            <div class="display">
-              <small>按键</small>
-              <code>dakai<em>axonping</em></code>
-              <div class="press"><kbd>空格 ↓</kbd></div>
-              <small>首选</small>
-              <div class="result" lang="zh-Hans">打开<em>阿信平</em></div>
-            </div>
-            <figcaption>按键完全相同。清空前文，个人词表也为空时，首选就变成了汉字。</figcaption>
-          </figure>
-        </fieldset>
-        <fieldset class="examples" id="show-voice" aria-live="polite">
-          <legend>听写 · 选择例子</legend>
-          <div class="choices">
-            <input type="radio" id="project" name="voice-sample" aria-controls="show-project" checked><label for="project">项目名</label>
-            <input type="radio" id="literal" name="voice-sample" aria-controls="show-literal"><label for="literal">英文单词</label>
-          </div>
-          <figure id="show-project">
-            <div class="display">
-              <small>模拟语音候选</small>
-              <code>code box</code>
-              <div class="press"><kbd>松开右 Alt ↓</kbd></div>
-              <small>前文和选词</small>
-              <div class="result" lang="zh-Hans">今天启动 <em>Kotovox</em></div>
-            </div>
-            <figcaption>两种用法都改过后，「今天启动」这样的前文会让输入法更倾向于选项目名。</figcaption>
-          </figure>
-          <figure id="show-literal">
-            <div class="display">
-              <small>模拟语音候选</small>
-              <code>code box</code>
-              <div class="press"><kbd>松开右 Alt ↓</kbd></div>
-              <small>前文和选词</small>
-              <div class="result" lang="zh-Hans">这两个单词是 <em>code box</em></div>
-            </div>
-            <figcaption>声音候选没变，前文换成「这两个单词是」，这次就保留了英文原词。</figcaption>
-          </figure>
-        </fieldset>
+        <figure id="show-typing">
+          <p class="keys">输入 <kbd>yongrustxieapi</kbd></p>
+          <img src="typing.webp" width="800" height="176" alt="输入 yongrustxieapi，候选窗首选是「用Rust写API」">
+          <figcaption>十四个小写字母，不用切换。中文、英文，还有 Rust 和 API 的大小写，它自己分清楚。按 <kbd>空格</kbd> 上屏。</figcaption>
+        </figure>
+        <figure id="show-names">
+          <p class="keys">输入 <kbd>dakaiaxonping</kbd></p>
+          <img src="names.webp" width="800" height="176" alt="这一行里已经有 AxonPing，输入 dakaiaxonping，首选是「打开AxonPing」">
+          <figcaption>AxonPing 是编出来的名字，词典里没有。这一行里出现过，大小写就能带过来，个人词表是空的也行。</figcaption>
+        </figure>
+        <figure id="show-sentence">
+          <p class="keys">输入 <kbd>chufanglidelanbeizisuile</kbd></p>
+          <img src="sentence-1.webp" width="800" height="176" alt="第一页，首选是「厨房里的烂杯子碎了」">
+          <div class="press"><kbd>Page Down ↓</kbd></div>
+          <img src="sentence-2.webp" width="800" height="176" alt="第二页，首选是「厨房里的蓝杯子碎了」">
+          <figcaption>首选是「烂杯子」，你想说的是「蓝杯子」。按 <kbd>Page Down</kbd>，它会给出另一种整句，不用重打。</figcaption>
+        </figure>
       </fieldset>
-      <p class="disclaimer">这里使用固定示例，网页不读取你的文字或麦克风。</p>
+      <p class="disclaimer">Kotovox 0.1.0 真实候选窗截图，没有个人词。配色来自 Fcitx 主题。</p>
     </div>
   </div>
+
+  <section id="examples" class="block">
+    <h2>同样的按键，出来的就是你要的</h2>
+    <p class="intro-line">你打的、说的，和它给出的首选。</p>
+    <div class="exgrid">
+      <div class="ex"><p>输入 <kbd>zhegefunctionyouwenti</kbd></p><strong lang="zh-Hans">这个<b>function</b>有问题</strong><small>夹在拼音里的英文照样认得</small></div>
+      <div class="ex"><p>输入 <kbd>niaho</kbd></p><strong lang="zh-Hans">你好</strong><small>两个字母按反了</small></div>
+      <div class="ex"><p>输入 <kbd>woxiangquxi'an</kbd></p><strong lang="zh-Hans">我想去西安</strong><small>用撇号分开 xi 和 an</small></div>
+      <div class="ex"><p>输入 <kbd>dakaiaxonping</kbd></p><strong lang="zh-Hans">打开阿信平</strong><small>空输入框</small></div>
+      <div class="ex"><p>输入 <kbd>dakaiaxonping</kbd></p><strong lang="zh-Hans">打开<b>AxonPing</b></strong><small>前面写着「现在我们使用 AxonPing，」</small></div>
+      <div class="ex"><p>输入 <kbd>NewProject</kbd></p><strong lang="zh-Hans">NewProject</strong><small>按 <kbd>回车</kbd> 保留原字母</small></div>
+      <div class="ex"><p>说 <kbd>“Kotovox”</kbd></p><strong lang="zh-Hans">今天启动 <b>Kotovox</b></strong><small>两种写法都学过之后，「今天启动」后面是项目名</small></div>
+      <div class="ex"><p>说 <kbd>“code box”</kbd></p><strong lang="zh-Hans">这两个单词是 <b>code box</b></strong><small>同一个音，「这两个单词是」后面是英文词</small></div>
+    </div>
+    <p class="disclaimer">固定的解码示例。两个语音例子使用模拟的语音候选，并且两个方向都改过。</p>
+  </section>
+
+  <section id="voice" class="block split">
+    <div>
+      <h2>中文英文，一句话说完</h2>
+      <p>按住 <kbd>右 Alt</kbd> 说话。字会边说边出现，说到后面，前面听错的会自己改过来。松开按键，文字就在输入框里了。</p>
+      <ul class="points">
+        <li><strong>一句话里中英混说</strong>，标点和大小写一起出来。</li>
+        <li><strong>保留你的原话。</strong>重复、犹豫、说到一半改口，都照实写下来。</li>
+        <li><strong>按 <kbd>Esc</kbd> 取消。</strong>切到别的窗口也会取消，只要应用把焦点变化传过来。</li>
+        <li><strong>173 毫秒</strong>：录音结束到最终文字的中位数。<a href="#measurements">怎么测的</a></li>
+      </ul>
+    </div>
+    <figure class="recording">
+      <picture>
+        <source srcset="dictation-still.webp" media="(prefers-reduced-motion: reduce)">
+        <img src="dictation.webp" width="800" height="226" alt="录音播放时，输入框里的预览逐渐变长，旁边是计时。结束后输入框里是：昨天是Monday，today is礼拜二，the day after tomorrow是星期三。">
+      </picture>
+      <figcaption>真实速度。语音模型自带的一段 10 秒测试录音，放进 Kotovox 0.1.0 的麦克风。</figcaption>
+    </figure>
+  </section>
+
   <section id="loop" class="block">
     <h2>一个工具，打字与语音双向学习</h2>
     <p class="intro-line">不必再用剪贴板把独立听写软件硬拼在输入法外面。Kotovox 把打字和语音放进同一个 Fcitx 5 引擎，共享同一个本地小语言模型（Evil-1）、同一份词表和最近八轮话题上下文。</p>
@@ -170,6 +137,21 @@
         <p>听写把 <strong>Kotovox</strong> 误写成 <code>code box</code>？直接在原框改好按 <kbd>回车</kbd>。当应用传回编辑内容时，打字和后续听写都会记住不同前文对应的写法（基础模型权重不变）。</p>
       </article>
     </div>
+  </section>
+
+  <section id="names" class="block split">
+    <div>
+      <h2>它本来就认识你的名字</h2>
+      <p>没有哪个语音模型听说过你的项目。你一开口，Kotovox 就去查这台电脑上的名字，留意你有没有说到。不需要任何设置。</p>
+      <p>它只看名字，不看项目里的内容，也不保存这份名单。打字要用的话，<code>kotovox words --scan 文件夹</code> 会从项目里列出常用名字，由你决定留下哪些。</p>
+    </div>
+    <ul class="sources">
+      <li><strong>光标前的这一行</strong><span>还有这个输入框里最近几轮</span></li>
+      <li><strong>你打过的词</strong><span>换了输入框也算</span></li>
+      <li><strong>装好的应用</strong><span>按菜单里的名字</span></li>
+      <li><strong>你的 Git 项目</strong><span>主目录下两层以内，按文件夹名</span></li>
+      <li><strong>正在运行的程序</strong><span>此时此刻</span></li>
+    </ul>
   </section>
 
   <section id="features" class="block">
@@ -195,6 +177,25 @@
         <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.zh.md#听写如何利用上下文">它会记住什么 ↗</a>
       </article>
     </div>
+  </section>
+
+  <section id="more" class="block">
+    <h2>更多功能</h2>
+    <dl class="more">
+      <div><dt>忘掉一个词</dt><dd>选中学错的词，按 <kbd>Ctrl</kbd> + <kbd>Delete</kbd>。</dd></div>
+      <div><dt>数字和单位</dt><dd>文字里已经有 <code>96kHz</code> 时，说「九十六千赫兹」可以再写成 <code>96kHz</code>。</dd></div>
+      <div><dt>按错键</dt><dd><code>niaho</code> 的首选还是「你好」。</dd></div>
+      <div><dt>南方口音</dt><dd>zh 和 z、sh 和 s、n 和 l 等可以不分。默认关闭，需要时打开。</dd></div>
+      <div><dt>你自己的词表</dt><dd>文本文件里一行一个名字或一条改词，打字和语音都用。</dd></div>
+      <div><dt>闲时不占资源</dt><dd>语音程序五分钟不用就自己退出，打字不依赖它。</dd></div>
+      <div><dt>密码</dt><dd>标为敏感的输入框，不转换、不听写、不学习。</dd></div>
+      <div><dt>候选窗随你</dt><dd>每页 3 到 9 个候选，任意 Fcitx 主题，中文标点，中英文之间可以自动加空格。</dd></div>
+      <div><dt>录音转文字</dt><dd><code>kotovox-voice --file talk.wav</code> 直接列出 WAV 文件里说的话。</dd></div>
+      <div><dt>记得刚才的话题</dt><dd>最近八轮内容会帮到下一句，超过十分钟或换了输入框就失效。</dd></div>
+      <div><dt>你的发音</dt><dd>可以学习你怎么念一个词。试验功能，默认关闭。</dd></div>
+      <div><dt>你的数据</dt><dd>学到的词只存在这台电脑上，随时可以清除。</dd></div>
+    </dl>
+    <p><a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.zh.md">全部按键和设置见使用指南 ↗</a></p>
   </section>
 
   <section id="measurements" class="block">
