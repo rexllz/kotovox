@@ -5,14 +5,14 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111b20">
-  <meta name="description" content="Typing and offline dictation in one Linux input method for Fcitx 5 — sharing one vocabulary, one language model, and two-way learning on your CPU.">
-  <title>Kotovox · Typing &amp; offline voice that learn together</title>
+  <meta name="theme-color" content="#12110f">
+  <meta name="description" content="A Linux input method for Fcitx 5 with typing and offline dictation. Both share one vocabulary and one language model, learn from each other and run on your CPU.">
+  <title>Kotovox · Pinyin, English and dictation for Linux</title>
   <link rel="canonical" href="https://rexllz.github.io/kotovox/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://rexllz.github.io/kotovox/">
-  <meta property="og:title" content="Kotovox · Typing &amp; offline voice that learn together">
-  <meta property="og:description" content="Typing and offline dictation in one Linux input method for Fcitx 5 — sharing one vocabulary, one language model, and two-way learning on your CPU.">
+  <meta property="og:title" content="Kotovox · Pinyin, English and dictation for Linux">
+  <meta property="og:description" content="A Linux input method for Fcitx 5 with typing and offline dictation. Both share one vocabulary and one language model, learn from each other and run on your CPU.">
   <meta property="og:image" content="https://rexllz.github.io/kotovox/preview.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
@@ -42,9 +42,10 @@
 <main>
   <div class="hero">
     <section class="intro">
-      <div class="eyebrow"><span>Developer preview</span> Linux · Fcitx 5</div>
-      <h1>Type or speak.<br><em>Both learn, offline.</em></h1>
-      <p>One Linux input method for Pinyin, English and dictation. Type both languages in one go, or hold <kbd>Right Alt</kbd> and say it in the same field.</p>
+      <h1>A Linux input method for Pinyin, English and dictation</h1>
+      <p class="slogan">Type or speak. Each learns from the other, fully offline.</p>
+      <p>Type both languages in one go, or hold <kbd>Right Alt</kbd> and say it in the same field.</p>
+      <p class="stage">For Fcitx 5. This is a developer preview.</p>
       <div class="actions">
         <a class="button" href="#install">Install on Linux ↓</a>
         <a href="#measurements">See benchmarks</a>
@@ -82,7 +83,7 @@
   </div>
 
   <section id="examples" class="block">
-    <h2>Same keys, right words</h2>
+    <h2>What you enter and what you get</h2>
     <p class="intro-line">What you type or say, and what comes out first.</p>
     <div class="exgrid">
       <div class="ex"><p>You type <kbd>zhegefunctionyouwenti</kbd></p><strong lang="zh-Hans">这个<b>function</b>有问题</strong><small>English inside Pinyin stays English</small></div>
@@ -99,7 +100,7 @@
 
   <section id="voice" class="block split">
     <div>
-      <h2>Say it in both languages</h2>
+      <h2>Hold Right Alt and mix both languages</h2>
       <p>Hold <kbd>Right Alt</kbd> and speak. The words appear while you talk and correct themselves as the sentence goes on. Release the key, and the text is in the field.</p>
       <ul class="points">
         <li><strong>Chinese and English in one sentence</strong>, with punctuation and capitals.</li>
@@ -118,22 +119,19 @@
   </section>
 
   <section id="loop" class="block">
-    <h2>One tool, two-way learning</h2>
-    <p class="intro-line">Instead of gluing a separate dictation app onto your input method through the clipboard, Kotovox puts typing and voice in the same Fcitx 5 engine — sharing one small local language model (Evil-1), one vocabulary and the last eight turns of field context.</p>
-    <div class="loop-grid">
-      <article class="loop-card">
-        <span class="step-tag">01 · TYPE → VOICE</span>
+    <h2>Typing and dictation learn from each other</h2>
+    <p class="intro-line">Typing and voice run in the same Fcitx 5 engine, so no separate dictation app has to reach your input method through the clipboard. They share one small local language model (Evil-1), one vocabulary and the last eight turns of field context.</p>
+    <div class="rows">
+      <article>
         <h3>What you type teaches voice</h3>
         <p>Project names, English terms and capitalization you type (or already wrote in the box) enter the shared vocabulary and topic memory, which helps the speech model (X-ASR) and Evil-1 pick the right spelling when you speak.</p>
       </article>
-      <article class="loop-card">
-        <span class="step-tag">02 · ONE BOX · SHARED MODEL</span>
-        <h3>Speak in the exact same field</h3>
-        <p>Hold <kbd>Right Alt</kbd> to preview speech and release to insert directly through Fcitx — no clipboard hack. The same Evil-1 model that ranks Pinyin candidates scores speech candidates against what you just wrote.</p>
+      <article>
+        <h3>Speak in the same field</h3>
+        <p>Hold <kbd>Right Alt</kbd> to preview speech and release to insert directly through Fcitx, without the clipboard. The same Evil-1 model that ranks Pinyin candidates scores speech candidates against what you just wrote.</p>
       </article>
-      <article class="loop-card">
-        <span class="step-tag">03 · EDIT → BOTH</span>
-        <h3>Fix once, improve both sides</h3>
+      <article>
+        <h3>Fix it once, and both remember</h3>
         <p>Dictation wrote <code>code box</code> instead of <strong>Kotovox</strong>? Edit it in place and press <kbd>Enter</kbd>. When the app exposes edits, both typing and future dictation learn which spelling fits each context, while base weights stay untouched.</p>
       </article>
     </div>
@@ -141,7 +139,7 @@
 
   <section id="names" class="block split">
     <div>
-      <h2>It already knows your names</h2>
+      <h2>It looks up your project names itself</h2>
       <p>No speech model has heard of your projects. When you start to speak, Kotovox looks up the names on your computer and listens for them. There is nothing to set up.</p>
       <p>It reads names only, never what is inside a project, and does not store the list. For typing, <code>kotovox words --scan FOLDER</code> suggests names from a project, and you choose what to keep.</p>
     </div>
@@ -155,23 +153,20 @@
   </section>
 
   <section id="features" class="block">
-    <h2>Built for mixed Chinese and English</h2>
+    <h2>Choosing, dictating and correcting</h2>
     <p class="intro-line">Typing stays fast inside Fcitx 5 while speech runs in an isolated local process that exits after five idle minutes.</p>
-    <div class="grid">
+    <div class="rows">
       <article>
-        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM6 10h1m2 0h1m2 0h1m2 0h1m2 0h.1M8 14h8"/></svg>
         <h3>Choose a full sentence</h3>
         <p>Swapped two letters? The right word can still come first. If one character in the sentence is wrong, Page Down can show another complete reading without retyping.</p>
         <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.md#choosing-another-reading-of-a-sentence">See the candidate window ↗</a>
       </article>
       <article>
-        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24"><path d="M3 11v2m4-6v10m5-14v18m5-14v10m4-6v2"/></svg>
         <h3>Dictate verbatim</h3>
         <p>Preview as you speak. Release to insert, or press Esc to cancel. Verbatim dictation keeps recognized hesitations and changes of mind.</p>
         <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.md#verbatim-dictation">How voice works ↗</a>
       </article>
       <article>
-        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24"><path d="M4 6h16v12H4zm4-3v6m8 6v6M8 12h8"/></svg>
         <h3>Learn both spellings</h3>
         <p>Fix a name in place and press Enter. When the app shares your edits, Kotovox can learn when you mean the project and when you mean the ordinary words.</p>
         <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.md#how-dictation-learns">What it remembers ↗</a>
@@ -180,7 +175,7 @@
   </section>
 
   <section id="more" class="block">
-    <h2>And much more</h2>
+    <h2>Other features</h2>
     <dl class="more">
       <div><dt>Forget a word</dt><dd>Highlight what it learned wrong and press <kbd>Ctrl</kbd> + <kbd>Delete</kbd>.</dd></div>
       <div><dt>Numbers with units</dt><dd>With <code>96kHz</code> already in the text, saying 九十六千赫兹 can write <code>96kHz</code> again.</dd></div>
@@ -201,7 +196,7 @@
   <section id="measurements" class="block">
     <h2>Measured on one Linux machine</h2>
     <p class="intro-line">Each test measures a different part of the experience. Hardware, background work, speech rate and accent can change the results.</p>
-    <div class="grid">
+    <div class="rows figures">
       <article>
         <h3>Typing · P95</h3>
         <div class="metric">4.09<span>ms</span></div>
