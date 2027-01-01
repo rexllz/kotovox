@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b20">
+  <meta name="description" content="打字与离线听写合二为一的 Linux Fcitx 5 输入法：拼音英文混输、原框语音听写、共享词表与双向学习，全部在本地 CPU 运行。">
+  <title>Kotovox · 打字与离线听写合一，而且相互学习</title>
+  <link rel="canonical" href="https://rexllz.github.io/kotovox/zh.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://rexllz.github.io/kotovox/zh.html">
+  <meta property="og:title" content="Kotovox · 打字与离线听写合一，而且相互学习">
+  <meta property="og:description" content="打字与离线听写合二为一的 Linux Fcitx 5 输入法：拼音英文混输、原框语音听写、共享词表与双向学习，全部在本地 CPU 运行。">
+  <meta property="og:image" content="https://rexllz.github.io/kotovox/preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Kotovox · 支持拼音、英文混输和离线听写的 Fcitx 5 输入法">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="en" href="https://rexllz.github.io/kotovox/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://rexllz.github.io/kotovox/zh.html">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#demo">跳到示例</a>
+<header>
+  <a class="brand" href="zh.html"><img src="logo.svg" alt="" width="44" height="44">Kotovox</a>
+  <nav>
+    <a href="#loop">双向学习</a>
+    <a href="#features">功能</a>
+    <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.zh.md">指南</a>
+    <a href="index.html" lang="en" hreflang="en">English</a>
+    <a href="https://github.com/rexllz/kotovox">GitHub ↗</a>
+  </nav>
+</header>
+<main>
+  <div class="hero">
+    <section class="intro">
+      <div class="eyebrow"><span>开发者预览版</span> Linux · Fcitx 5</div>
+      <h1>打字、说话都行，<br><em>互相学习，全程离线。</em></h1>
+      <p>在同一个输入框里，拼音和英文一口气打完，按住 <kbd>右 Alt</kbd> 就能直接说。你打过的名字能帮到听写，听写后改过的词也能帮到打字和下次听写。全部在本机 CPU 上运行。</p>
+      <div class="actions">
+        <a class="button" href="#install">安装到 Linux ↓</a>
+        <a href="#measurements">查看实测</a>
+      </div>
+    </section>
+    <div class="showcase">
+      <fieldset id="demo" tabindex="-1">
+        <legend>选择输入场景</legend>
+        <div class="modes">
+          <input type="radio" id="typing" name="mode" aria-controls="show-typing" checked><label for="typing">打字</label>
+          <input type="radio" id="names" name="mode" aria-controls="show-names"><label for="names">上下文</label>
+          <input type="radio" id="voice" name="mode" aria-controls="show-voice"><label for="voice">听写</label>
+        </div>
+        <fieldset class="examples" id="show-typing" aria-live="polite">
+          <legend>打字 · 选择例子</legend>
+          <div class="choices">
+            <input type="radio" id="mixed" name="typing-sample" aria-controls="show-mixed" checked><label for="mixed">中英混输</label>
+            <input type="radio" id="typo" name="typing-sample" aria-controls="show-typo"><label for="typo">手误</label>
+            <input type="radio" id="city" name="typing-sample" aria-controls="show-city"><label for="city">分音节</label>
+          </div>
+          <figure id="show-mixed">
+            <div class="display">
+              <small>按键</small>
+              <code>zhege<em>function</em>youwenti</code>
+              <div class="press"><kbd>空格 ↓</kbd></div>
+              <small>首选</small>
+              <div class="result" lang="zh-Hans">这个<em>function</em>有问题</div>
+            </div>
+            <figcaption>保留中间的英文单词，把两边的拼音转成中文。</figcaption>
+          </figure>
+          <figure id="show-typo">
+            <div class="display">
+              <small>按键</small>
+              <code>ni<em>ah</em>o</code>
+              <div class="press"><kbd>空格 ↓</kbd></div>
+              <small>首选</small>
+              <div class="result" lang="zh-Hans">你<em>好</em></div>
+            </div>
+            <figcaption>把 h 和 a 的顺序打反了，「你好」仍有机会排在第一位。</figcaption>
+          </figure>
+          <figure id="show-city">
+            <div class="display">
+              <small>按键</small>
+              <code>woxiangquxi<em>'</em>an</code>
+              <div class="press"><kbd>空格 ↓</kbd></div>
+              <small>首选</small>
+              <div class="result" lang="zh-Hans">我想去<em>西安</em></div>
+            </div>
+            <figcaption>在 xi 和 an 之间加上英文单引号，让「西安」读作两个音节。</figcaption>
+          </figure>
+        </fieldset>
+        <fieldset class="examples" id="show-names" aria-live="polite">
+          <legend>上下文 · 选择例子</legend>
+          <div class="choices">
+            <input type="radio" id="known" name="names-sample" aria-controls="show-known" checked><label for="known">前文提过</label>
+            <input type="radio" id="empty" name="names-sample" aria-controls="show-empty"><label for="empty">空白输入框</label>
+          </div>
+          <figure id="show-known">
+            <div class="display">
+              <small>按键</small>
+              <code>dakai<em>axonping</em></code>
+              <div class="press"><kbd>空格 ↓</kbd></div>
+              <small>首选</small>
+              <div class="result" lang="zh-Hans">打开<em>AxonPing</em></div>
+            </div>
+            <figcaption>光标前写着「现在我们使用 AxonPing，」。这次输入全小写也能沿用项目名的大小写。</figcaption>
+          </figure>
+          <figure id="show-empty">
+            <div class="display">
+              <small>按键</small>
+              <code>dakai<em>axonping</em></code>
+              <div class="press"><kbd>空格 ↓</kbd></div>
+              <small>首选</small>
+              <div class="result" lang="zh-Hans">打开<em>阿信平</em></div>
+            </div>
+            <figcaption>按键完全相同。清空前文，个人词表也为空时，首选就变成了汉字。</figcaption>
+          </figure>
+        </fieldset>
+        <fieldset class="examples" id="show-voice" aria-live="polite">
+          <legend>听写 · 选择例子</legend>
+          <div class="choices">
+            <input type="radio" id="project" name="voice-sample" aria-controls="show-project" checked><label for="project">项目名</label>
+            <input type="radio" id="literal" name="voice-sample" aria-controls="show-literal"><label for="literal">英文单词</label>
+          </div>
+          <figure id="show-project">
+            <div class="display">
+              <small>模拟语音候选</small>
+              <code>code box</code>
+              <div class="press"><kbd>松开右 Alt ↓</kbd></div>
+              <small>前文和选词</small>
+              <div class="result" lang="zh-Hans">今天启动 <em>Kotovox</em></div>
+            </div>
+            <figcaption>两种用法都改过后，「今天启动」这样的前文会让输入法更倾向于选项目名。</figcaption>
+          </figure>
+          <figure id="show-literal">
+            <div class="display">
+              <small>模拟语音候选</small>
+              <code>code box</code>
+              <div class="press"><kbd>松开右 Alt ↓</kbd></div>
+              <small>前文和选词</small>
+              <div class="result" lang="zh-Hans">这两个单词是 <em>code box</em></div>
+            </div>
+            <figcaption>声音候选没变，前文换成「这两个单词是」，这次就保留了英文原词。</figcaption>
+          </figure>
+        </fieldset>
+      </fieldset>
+      <p class="disclaimer">这里使用固定示例，网页不读取你的文字或麦克风。</p>
+    </div>
+  </div>
+  <section id="loop" class="block">
+    <h2>一个工具，打字与语音双向学习</h2>
+    <p class="intro-line">不必再用剪贴板把独立听写软件硬拼在输入法外面。Kotovox 把打字和语音放进同一个 Fcitx 5 引擎，共享同一个本地小语言模型（Evil-1）、同一份词表和最近八轮话题上下文。</p>
+    <div class="loop-grid">
+      <article class="loop-card">
+        <span class="step-tag">01 · 打字 → 帮语音</span>
+        <h3>你打过的词，说话时更好认</h3>
+        <p>你在输入框里打过的项目名、英文术语与大小写偏好会立刻进入共享词表与前文记忆；下一次开口提到它们时，语音模型 X-ASR 与 Evil-1 更容易选对拼写。</p>
+      </article>
+      <article class="loop-card">
+        <span class="step-tag">02 · 同框 · 共用模型</span>
+        <h3>就在同一个输入框里说</h3>
+        <p>按住 <kbd>右 Alt</kbd> 边说边看预览、松开直接通过 Fcitx 上屏，不经过剪贴板中转。负责拼音排序的 Evil-1 会结合你刚写下的前文，一起帮语音选出更准确的候选。</p>
+      </article>
+      <article class="loop-card">
+        <span class="step-tag">03 · 改词 → 反哺双方</span>
+        <h3>随手改一次，打字和听写一起记住</h3>
+        <p>听写把 <strong>Kotovox</strong> 误写成 <code>code box</code>？直接在原框改好按 <kbd>回车</kbd>。当应用传回编辑内容时，打字和后续听写都会记住不同前文对应的写法（基础模型权重不变）。</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="features" class="block">
+    <h2>专为中英混输与日常听写打磨</h2>
+    <p class="intro-line">打字解码直接在 Fcitx 5 内运行；语音引擎隔离在独立进程中，空闲五分钟自动退出，不拖慢打字。</p>
+    <div class="grid">
+      <article>
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM6 10h1m2 0h1m2 0h1m2 0h1m2 0h.1M8 14h8"/></svg>
+        <h3>整句选词</h3>
+        <p>相邻字母按反也有机会选对。整句里有一个字不对，按 Page Down 看看下一页，可能不必重打。</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.zh.md#翻页选整句">看候选窗实图 ↗</a>
+      </article>
+      <article>
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24"><path d="M3 11v2m4-6v10m5-14v18m5-14v10m4-6v2"/></svg>
+        <h3>保留原话</h3>
+        <p>边说边看预览，松开上屏，按 Esc 取消。即使你说到一半改口，原话模式也会保留识别到的重复和改口。</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.zh.md#语音升级和卸载">听写方式 ↗</a>
+      </article>
+      <article>
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24"><path d="M4 6h16v12H4zm4-3v6m8 6v6M8 12h8"/></svg>
+        <h3>同一个音，两种写法</h3>
+        <p>在原输入框改好名字，再按回车。应用能传回编辑内容时，Kotovox 可以学习什么时候该写项目名，什么时候保留普通词。</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.zh.md#听写如何利用上下文">它会记住什么 ↗</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="measurements" class="block">
+    <h2>一台 Linux 电脑上的实测</h2>
+    <p class="intro-line">三个测试各自衡量不同的环节。硬件、后台负载、语速和口音都会影响结果。</p>
+    <div class="grid">
+      <article>
+        <h3>打字 · P95</h3>
+        <div class="metric">4.09<span>ms</span></div>
+        <p>4 核、862 次转换，无竞争线程。另有 4 个线程持续计算时为 13.28–13.45 毫秒。不含界面绘制。</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/benchmarks.md#comparing-the-same-work-under-contention">测试方法 ↗</a>
+      </article>
+      <article>
+        <h3>最终解码 · 中位数</h3>
+        <div class="metric">173<span>ms</span></div>
+        <p>61 段拼接录音，P95 为 342 毫秒。麦克风启动与应用绘制另测。</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/benchmarks.md#short-clips-and-joined-speech">测试方法 ↗</a>
+      </article>
+      <article>
+        <h3>字符错误率</h3>
+        <div class="metric">5.71<span>%</span></div>
+        <p>18 人的 2,606 段纯中文录音。每秒 6 字及以上时升至 7.16%。数值越低越好。</p>
+        <a href="https://github.com/rexllz/kotovox/blob/main/docs/benchmarks.md#speech-rate-and-pauses">测试方法 ↗</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="install" class="block install">
+    <div>
+      <h2>安装到 Linux</h2>
+      <p>只装打字约 <strong>101 MiB</strong>。需要离线听写时，把安装命令换成 <code>./install.sh --voice</code>，合计约 <strong>273 MiB</strong>。</p>
+      <p>需要 64 位电脑和已经能用的 Fcitx 5.1.12 或更高版本，例如 Debian 13、Ubuntu 26.04、Fedora 43 和 Arch Linux。不需要编译，也可以<a href="https://github.com/rexllz/kotovox/blob/main/README.zh.md#从源码编译">从源码编译</a>。</p>
+    </div>
+    <div>
+      <pre><code>curl -LO https://github.com/rexllz/kotovox/releases/download/v0.1.0/kotovox-0.1.0-linux-x86_64.tar.gz
+tar -xzf kotovox-0.1.0-linux-x86_64.tar.gz
+cd kotovox-0.1.0-linux-x86_64
+./install.sh
+~/.local/bin/kotovox convert niaho</code></pre>
+      <p>首选应为「<strong>你好</strong>」。接下来<a href="https://github.com/rexllz/kotovox/blob/main/README.zh.md#安装">把 Kotovox 加入 Fcitx 输入法组</a>。</p>
+    </div>
+  </section>
+
+  <section class="questions" aria-label="常见问题">
+    <details>
+      <summary>哪些内容会保存在本机？</summary>
+      <p>安装时会下载依赖、模型和词典。打字和听写离线运行，临时话题换框或超过十分钟就失效。确认过的用词可能明文保存在本机。语音进程可以参考应用、进程和 Git 项目名称。录音采样、改词采样、个人发音模板默认关闭。 <a href="https://github.com/rexllz/kotovox/blob/main/docs/guide.zh.md#隐私与本地文件">检查与清除数据 ↗</a></p>
+    </details>
+    <details>
+      <summary>密码框会触发输入和学习吗？</summary>
+      <p>标为敏感的输入框会跳过转换、听写和学习。X11 下的 XIM 可能收不到密码框标记，因此只用公共词汇，关闭学习和采样。在未标记的输入框里输入密码时，请切到直接键盘布局。 <a href="https://github.com/rexllz/kotovox/blob/main/docs/security.md">安全边界 ↗</a></p>
+    </details>
+    <details>
+      <summary>怎样卸载？</summary>
+      <p>先切到其他键盘，从 Fcitx 输入法组移除 Kotovox，再在仓库目录运行 <code>./install.sh --uninstall</code>。设置和个人数据会保留。</p>
+    </details>
+  </section>
+</main>
+<footer>
+  <span>Kotovox · © 2026 <a href="https://github.com/rexllz">rexllz</a> · <a href="LICENSE.txt">GPL-3.0-only</a></span>
+  <a href="https://github.com/rexllz/kotovox/blob/main/THIRD_PARTY_NOTICES.md">第三方说明</a>
+  <a href="https://github.com/rexllz/kotovox/blob/main/CONTRIBUTING.md">参与开发</a>
+  <a href="https://github.com/rexllz/kotovox/tree/main/site">页面源码 ↗</a>
+</footer>
+</body>
+</html>
