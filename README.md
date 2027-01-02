@@ -19,13 +19,13 @@
   <a href="#acknowledgments">Credits</a>
 </p>
 
-An input method for people who write Chinese and English on Linux. Type Pinyin and English in one go, or hold <kbd>Right Alt</kbd> and speak into the same field.
+An input method with offline voice input for people who write Chinese and English on Linux. Type Pinyin and English in one go, or hold <kbd>Right Alt</kbd> and speak into the same field.
 
 ![Typing yongrustxieapi. The candidate window offers 用Rust写API as the first choice](docs/images/typing-mixed.png)
 
 ![Dictation at real speed. The preview grows while the recording plays and ends as 昨天是Monday，today is礼拜二，the day after tomorrow是星期三。](site/dictation.webp)
 
-Both are recordings of version 0.1.0 without personal words. Everything runs offline on your processor, with no graphics card, account or cloud service. Two small models do the work: **Evil-1**, a language model that turns Pinyin into sentences, and **X-ASR**, a speech model for the optional dictation. Typing and speech share the same vocabulary and context.
+Both are recordings of version 0.1.0 without personal words. Everything runs offline on your processor, with no graphics card, account or cloud service. Two small models do the work: **Evil-1**, a language model that turns Pinyin into sentences, and **X-ASR**, a speech recognition model for the optional dictation. Typing and speech share the same vocabulary and context.
 
 ### Typing and dictation learn from each other
 
