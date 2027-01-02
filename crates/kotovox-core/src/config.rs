@@ -38,7 +38,16 @@ pub struct Paths {
 
 impl Paths {
     /// Resolve explicit KOTOVOX overrides first, then XDG paths and home defaults.
+    /// Dictionary and models may also come from a distribution package.
     pub fn from_env() -> Self {
+        let mut paths = Self::personal();
+        if std::env::var_os("KOTOVOX_DATA").is_none_or(|v| v.is_empty()) {
+            let shared = std::env::var_os("XDG_DATA_DIRS").filter(|v| !v.is_empty());
+            paths.data = installed(paths.data, &shared.unwrap_or_else(|| SHARED.into()));
+        }
+        paths
+    }
+    fn personal() -> Self {
         let folder = |own: &str, xdg: &str, fallback: &str| {
             let var = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
             var(own).unwrap_or_else(|| {
@@ -77,6 +86,22 @@ impl Paths {
     pub fn samples(&self) -> PathBuf {
         self.memory.with_file_name("test-samples")
     }
+}
+
+/// Where distributions put shared data unless `XDG_DATA_DIRS` says otherwise.
+const SHARED: &str = "/usr/local/share:/usr/share";
+
+/// A dictionary of one's own wins. Without one, use the first shared folder that has it.
+fn installed(own: PathBuf, shared: &std::ffi::OsStr) -> PathBuf {
+    let ready = |dir: &PathBuf| dir.join("zh.kvd").is_file();
+    if ready(&own) {
+        return own;
+    }
+    std::env::split_paths(shared)
+        .filter(|dir| dir.is_absolute())
+        .map(|dir| dir.join("kotovox"))
+        .find(ready)
+        .unwrap_or(own)
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -186,6 +211,24 @@ impl Words {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_package_supplies_data_unless_the_user_has_a_dictionary() {
+        let dir = std::env::temp_dir().join(format!("kotovox-shared-{}", std::process::id()));
+        let (own, empty, full) = (dir.join("own"), dir.join("empty"), dir.join("full"));
+        let data = full.join("kotovox");
+        for folder in [&own, &empty.join("kotovox"), &data] {
+            std::fs::create_dir_all(folder).unwrap();
+        }
+        let list = std::env::join_paths([&PathBuf::from("relative"), &empty, &full]).unwrap();
+        // A folder without a dictionary is not an installation.
+        assert_eq!(installed(own.clone(), &list), own);
+        std::fs::write(data.join("zh.kvd"), "").unwrap();
+        assert_eq!(installed(own.clone(), &list), data);
+        std::fs::write(own.join("zh.kvd"), "").unwrap();
+        assert_eq!(installed(own.clone(), &list), own);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn checkout_revisions_take_precedence_over_archive_metadata() {

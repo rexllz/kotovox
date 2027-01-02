@@ -41,7 +41,8 @@ Options for convert and bench:
   --fuzzy         accept zh/z, ch/c, sh/s, ng/n, n/l and f/h
   --words FILE    personal word list (default: $KOTOVOX_CONFIG/words.txt)
 
-KOTOVOX_DATA defaults to ~/.local/share/kotovox, KOTOVOX_CONFIG to ~/.config/kotovox.
+KOTOVOX_DATA defaults to ~/.local/share/kotovox, or to the files of a system package
+if there is no dictionary in it. KOTOVOX_CONFIG defaults to ~/.config/kotovox.
 ";
 
 type Res<T> = Result<T, Box<dyn Error>>;

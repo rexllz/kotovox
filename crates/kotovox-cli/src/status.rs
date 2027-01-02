@@ -1,4 +1,4 @@
-//! Compare this session's mapped files with the per-user installation. No input
+//! Compare this session's mapped files with the installed ones. No input
 //! text, command lines, environment of other processes or network access is needed.
 
 use std::fs;
@@ -106,9 +106,23 @@ fn voice(process: &Path, path: &Path) -> io::Result<State> {
     Ok(state)
 }
 
+/// The user's own installation wins, as in Fcitx and the add-on. Otherwise report
+/// the one of a distribution package.
+fn place(own: PathBuf, shared: &[&str]) -> PathBuf {
+    if own.exists() {
+        return own;
+    }
+    shared.iter().map(PathBuf::from).find(|path| path.exists()).unwrap_or(own)
+}
+
 pub fn run() -> super::Res<()> {
     version()?;
     let home = PathBuf::from(std::env::var_os("HOME").ok_or("HOME is unset")?).join(".local");
+    let library = place(
+        home.join("lib/kotovox/libkotovox.so"),
+        &["/usr/lib/fcitx5/libkotovox.so", "/usr/lib64/fcitx5/libkotovox.so"],
+    );
+    let helper = place(home.join("bin/kotovox-voice"), &["/usr/bin/kotovox-voice"]);
     let process = fcitx();
     let check = |path: &Path, inspect: fn(&Path, &Path) -> io::Result<State>| {
         if matches!(path.try_exists(), Ok(false)) {
@@ -119,14 +133,14 @@ pub fn run() -> super::Res<()> {
     let selected = query("fcitx5-remote", &["--check", "-n"]).filter(|name| !name.is_empty());
     let mut out = io::stdout().lock();
     writeln!(out, "Selected input method: {}", selected.as_deref().unwrap_or("unknown"))?;
-    let typing = match check(&home.join("lib/kotovox/libkotovox.so"), plugin) {
+    let typing = match check(&library, plugin) {
         State::Current => "running the installed file",
         State::Replaced => "update pending, sign out and back in to load it",
         State::Idle => "installed, not loaded from this location",
         State::Missing => "not installed",
         State::Unknown => "installed, running version unknown",
     };
-    let speech = match check(&home.join("bin/kotovox-voice"), voice) {
+    let speech = match check(&helper, voice) {
         State::Current => "running the installed file",
         State::Replaced => "running a previous file",
         State::Idle => "installed, no active helper from this location",
@@ -140,6 +154,20 @@ pub fn run() -> super::Res<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_package_is_reported_unless_the_user_has_an_installation() {
+        let dir = std::env::temp_dir().join(format!("kotovox-place-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let (own, shared) = (dir.join("own.so"), dir.join("shared.so"));
+        let list = ["/nowhere/libkotovox.so", shared.to_str().unwrap()];
+        assert_eq!(place(own.clone(), &list), own);
+        fs::write(&shared, "").unwrap();
+        assert_eq!(place(own.clone(), &list), shared);
+        fs::write(&own, "").unwrap();
+        assert_eq!(place(own.clone(), &list), own);
+        fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn checks_the_exact_mapped_file_even_with_spaces() {
