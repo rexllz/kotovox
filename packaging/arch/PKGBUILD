@@ -1,0 +1,75 @@
+# Maintainer: rexllz <rexllz at users dot noreply dot github dot com>
+pkgname=kotovox
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Offline voice input and Pinyin input method for Fcitx 5, for mixed Chinese and English"
+arch=('x86_64')
+url="https://github.com/rexllz/kotovox"
+# The program and the dictionary are GPL-3.0-only, the typing model is CC-BY-SA-4.0, the speech model Apache-2.0.
+license=('GPL-3.0-only AND CC-BY-SA-4.0 AND Apache-2.0')
+depends=('alsa-lib' 'fcitx5' 'glibc' 'libgcc' 'libstdc++' 'libxcb')
+makedepends=('cargo')
+optdepends=('fcitx5-configtool: add Kotovox to the input methods'
+            'fcitx5-gtk: input in GTK programs'
+            'fcitx5-qt: input in Qt programs')
+install=kotovox.install
+# GCC's LTO objects cannot be linked into the Rust library.
+# Without '!debug' makepkg also installs kotovox-debug, which stays behind when the package is removed.
+options=('!lto' '!debug')
+_ice=1b6b7d8f02889df9a7fb17e6597bcb4b3835c8f9
+_evil=47ea4da59a25a28e635403b5239cd79293907115
+_asr=sherpa-onnx-x-asr-zipformer-transducer-zh-en-punct-int8-2026-06-03
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
+        "system-data.patch"
+        "kotovox-evil-1.q8_0.gguf::https://huggingface.co/tsubaki39/Evil-1/resolve/$_evil/evil-1.q8_0.gguf"
+        "rime-ice-${_ice::7}.tar.gz::https://codeload.github.com/iDvel/rime-ice/tar.gz/$_ice"
+        "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$_asr.tar.bz2")
+sha256sums=('c5e9d71b8effd06363da9aa89b1db37970ff24c716eee2e76fcff2762c2721d3'
+            'b19b3afdf12dc692c9f31008932e312d2b142f340843e0679d32d8098f3f469d'
+            '4d68a16691aa8b848fe0927018da66efdcc1a8f5cb4c2eacddf94f312d34dd0a'
+            'ad55a020d6de3d3a4cd26fa4411b6c7d546865a14d952f14f1c848e77c71d672'
+            '5d02c36d7b44e886b7c8f0d8e051f8713acab96c264bb6ef9e718be39a6a2224')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  # Find the dictionary and models in /usr/share. Part of the next release.
+  patch -Np1 -i ../system-data.patch
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
+  cargo build --frozen --release -p kotovox-cli -p kotovox-fcitx -p kotovox-voice
+  local cn="../rime-ice-$_ice/cn_dicts" en="../rime-ice-$_ice/en_dicts"
+  target/release/kotovox dict zh.kvd \
+    --pinyin "$cn/8105.dict.yaml" --pinyin "$cn/base.dict.yaml" --pinyin "$cn/ext.dict.yaml" \
+    --pinyin "$cn/others.dict.yaml" --pinyin "$cn/41448.dict.yaml" \
+    --latin "$en/en.dict.yaml" --latin "$en/en_ext.dict.yaml" --tech data/tech.txt
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
+  # The unoptimized build, because linking all tests with LTO at once takes over 10 GB of memory.
+  cargo test --frozen --workspace
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 target/release/{kotovox,kotovox-voice} -t "$pkgdir/usr/bin/"
+  install -Dm755 target/release/libkotovox.so -t "$pkgdir/usr/lib/fcitx5/"
+  install -Dm644 crates/kotovox-fcitx/data/addon.conf "$pkgdir/usr/share/fcitx5/addon/kotovox.conf"
+  install -Dm644 crates/kotovox-fcitx/data/inputmethod.conf "$pkgdir/usr/share/fcitx5/inputmethod/kotovox.conf"
+
+  local data="$pkgdir/usr/share/kotovox"
+  install -Dm644 zh.kvd -t "$data/"
+  install -Dm644 ../kotovox-evil-1.q8_0.gguf "$data/typing.gguf"
+  install -Dm644 ../$_asr/{encoder-epoch-99-avg-1.int8,decoder-epoch-99-avg-1,joiner-epoch-99-avg-1.int8}.onnx \
+    ../$_asr/tokens.txt -t "$data/voice/"
+  echo verbatim | install -Dm644 /dev/stdin "$data/voice/verbatim"
+
+  install -Dm644 THIRD_PARTY_NOTICES.md THIRD-PARTY-LICENSES.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+  install -Dm644 README.md README.zh.md SECURITY.md docs/guide.md docs/guide.zh.md -t "$pkgdir/usr/share/doc/$pkgname/"
+}

@@ -1,0 +1,5 @@
+post_install() {
+  echo "Restart Fcitx 5, then add Kotovox in fcitx5-configtool."
+  echo "Hold Right Alt to dictate. Settings: /usr/share/doc/kotovox/guide.md"
+  echo "An earlier ./install.sh in your home folder is used first. Remove it with ./install.sh --uninstall."
+}

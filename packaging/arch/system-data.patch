@@ -1,0 +1,155 @@
+diff --git a/crates/kotovox-cli/src/main.rs b/crates/kotovox-cli/src/main.rs
+index 57956bb..4154649 100644
+--- a/crates/kotovox-cli/src/main.rs
++++ b/crates/kotovox-cli/src/main.rs
+@@ -41,7 +41,8 @@ Options for convert and bench:
+   --fuzzy         accept zh/z, ch/c, sh/s, ng/n, n/l and f/h
+   --words FILE    personal word list (default: $KOTOVOX_CONFIG/words.txt)
+ 
+-KOTOVOX_DATA defaults to ~/.local/share/kotovox, KOTOVOX_CONFIG to ~/.config/kotovox.
++KOTOVOX_DATA defaults to ~/.local/share/kotovox, or to the files of a system package
++if there is no dictionary in it. KOTOVOX_CONFIG defaults to ~/.config/kotovox.
+ ";
+ 
+ type Res<T> = Result<T, Box<dyn Error>>;
+diff --git a/crates/kotovox-cli/src/status.rs b/crates/kotovox-cli/src/status.rs
+index 4a8bc5d..735ff3e 100644
+--- a/crates/kotovox-cli/src/status.rs
++++ b/crates/kotovox-cli/src/status.rs
+@@ -1,4 +1,4 @@
+-//! Compare this session's mapped files with the per-user installation. No input
++//! Compare this session's mapped files with the installed ones. No input
+ //! text, command lines, environment of other processes or network access is needed.
+ 
+ use std::fs;
+@@ -106,9 +106,23 @@ fn voice(process: &Path, path: &Path) -> io::Result<State> {
+     Ok(state)
+ }
+ 
++/// The user's own installation wins, as in Fcitx and the add-on. Otherwise report
++/// the one of a distribution package.
++fn place(own: PathBuf, shared: &[&str]) -> PathBuf {
++    if own.exists() {
++        return own;
++    }
++    shared.iter().map(PathBuf::from).find(|path| path.exists()).unwrap_or(own)
++}
++
+ pub fn run() -> super::Res<()> {
+     version()?;
+     let home = PathBuf::from(std::env::var_os("HOME").ok_or("HOME is unset")?).join(".local");
++    let library = place(
++        home.join("lib/kotovox/libkotovox.so"),
++        &["/usr/lib/fcitx5/libkotovox.so", "/usr/lib64/fcitx5/libkotovox.so"],
++    );
++    let helper = place(home.join("bin/kotovox-voice"), &["/usr/bin/kotovox-voice"]);
+     let process = fcitx();
+     let check = |path: &Path, inspect: fn(&Path, &Path) -> io::Result<State>| {
+         if matches!(path.try_exists(), Ok(false)) {
+@@ -119,14 +133,14 @@ pub fn run() -> super::Res<()> {
+     let selected = query("fcitx5-remote", &["--check", "-n"]).filter(|name| !name.is_empty());
+     let mut out = io::stdout().lock();
+     writeln!(out, "Selected input method: {}", selected.as_deref().unwrap_or("unknown"))?;
+-    let typing = match check(&home.join("lib/kotovox/libkotovox.so"), plugin) {
++    let typing = match check(&library, plugin) {
+         State::Current => "running the installed file",
+         State::Replaced => "update pending, sign out and back in to load it",
+         State::Idle => "installed, not loaded from this location",
+         State::Missing => "not installed",
+         State::Unknown => "installed, running version unknown",
+     };
+-    let speech = match check(&home.join("bin/kotovox-voice"), voice) {
++    let speech = match check(&helper, voice) {
+         State::Current => "running the installed file",
+         State::Replaced => "running a previous file",
+         State::Idle => "installed, no active helper from this location",
+@@ -141,6 +155,20 @@ pub fn run() -> super::Res<()> {
+ mod tests {
+     use super::*;
+ 
++    #[test]
++    fn a_package_is_reported_unless_the_user_has_an_installation() {
++        let dir = std::env::temp_dir().join(format!("kotovox-place-{}", std::process::id()));
++        fs::create_dir_all(&dir).unwrap();
++        let (own, shared) = (dir.join("own.so"), dir.join("shared.so"));
++        let list = ["/nowhere/libkotovox.so", shared.to_str().unwrap()];
++        assert_eq!(place(own.clone(), &list), own);
++        fs::write(&shared, "").unwrap();
++        assert_eq!(place(own.clone(), &list), shared);
++        fs::write(&own, "").unwrap();
++        assert_eq!(place(own.clone(), &list), own);
++        fs::remove_dir_all(dir).unwrap();
++    }
++
+     #[test]
+     fn checks_the_exact_mapped_file_even_with_spaces() {
+         let name = "/path with spaces/libkotovox.so";
+diff --git a/crates/kotovox-core/src/config.rs b/crates/kotovox-core/src/config.rs
+index 4e3f3d8..af65e0e 100644
+--- a/crates/kotovox-core/src/config.rs
++++ b/crates/kotovox-core/src/config.rs
+@@ -38,7 +38,16 @@ pub struct Paths {
+ 
+ impl Paths {
+     /// Resolve explicit KOTOVOX overrides first, then XDG paths and home defaults.
++    /// Dictionary and models may also come from a distribution package.
+     pub fn from_env() -> Self {
++        let mut paths = Self::personal();
++        if std::env::var_os("KOTOVOX_DATA").is_none_or(|v| v.is_empty()) {
++            let shared = std::env::var_os("XDG_DATA_DIRS").filter(|v| !v.is_empty());
++            paths.data = installed(paths.data, &shared.unwrap_or_else(|| SHARED.into()));
++        }
++        paths
++    }
++    fn personal() -> Self {
+         let folder = |own: &str, xdg: &str, fallback: &str| {
+             let var = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
+             var(own).unwrap_or_else(|| {
+@@ -79,6 +88,22 @@ impl Paths {
+     }
+ }
+ 
++/// Where distributions put shared data unless `XDG_DATA_DIRS` says otherwise.
++const SHARED: &str = "/usr/local/share:/usr/share";
++
++/// A dictionary of one's own wins. Without one, use the first shared folder that has it.
++fn installed(own: PathBuf, shared: &std::ffi::OsStr) -> PathBuf {
++    let ready = |dir: &PathBuf| dir.join("zh.kvd").is_file();
++    if ready(&own) {
++        return own;
++    }
++    std::env::split_paths(shared)
++        .filter(|dir| dir.is_absolute())
++        .map(|dir| dir.join("kotovox"))
++        .find(ready)
++        .unwrap_or(own)
++}
++
+ #[derive(Clone, Debug, PartialEq)]
+ /// User preferences with safe defaults for missing or malformed settings.
+ pub struct Config {
+@@ -187,6 +212,24 @@ impl Words {
+ mod tests {
+     use super::*;
+ 
++    #[test]
++    fn a_package_supplies_data_unless_the_user_has_a_dictionary() {
++        let dir = std::env::temp_dir().join(format!("kotovox-shared-{}", std::process::id()));
++        let (own, empty, full) = (dir.join("own"), dir.join("empty"), dir.join("full"));
++        let data = full.join("kotovox");
++        for folder in [&own, &empty.join("kotovox"), &data] {
++            std::fs::create_dir_all(folder).unwrap();
++        }
++        let list = std::env::join_paths([&PathBuf::from("relative"), &empty, &full]).unwrap();
++        // A folder without a dictionary is not an installation.
++        assert_eq!(installed(own.clone(), &list), own);
++        std::fs::write(data.join("zh.kvd"), "").unwrap();
++        assert_eq!(installed(own.clone(), &list), data);
++        std::fs::write(own.join("zh.kvd"), "").unwrap();
++        assert_eq!(installed(own.clone(), &list), own);
++        std::fs::remove_dir_all(dir).unwrap();
++    }
++
+     #[test]
+     fn checkout_revisions_take_precedence_over_archive_metadata() {
+         for length in [40, 64] {

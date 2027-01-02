@@ -127,6 +127,23 @@ and run `./install.sh --uninstall`. This keeps your settings and personal data.
 - **Typing and voice, ~273 MiB total.** `./install.sh --voice` adds X-ASR dictation.
   Both sizes exclude your personal data.
 
+### Arch Linux package
+
+To let pacman manage Kotovox with typing and voice, build a package:
+
+```sh
+sudo pacman -S --needed git base-devel
+git clone --depth 1 https://github.com/rexllz/kotovox.git
+cd kotovox/packaging/arch
+makepkg -si
+```
+
+[The recipe](packaging/arch/PKGBUILD) compiles the released version as your user, runs its tests and then asks for your password to install it.
+It downloads about 230 MB of models and dictionaries. If you used `./install.sh` before, run `./install.sh --uninstall` first, because the copy
+in your home folder is used before the package. Then go on with step 1 above and run
+`kotovox` in place of `~/.local/bin/kotovox`. To remove the package, take Kotovox out of
+your input group and run `sudo pacman -R kotovox`.
+
 ### Build from source
 
 You need Git, Rust 1.90+, a C++20 compiler, `pkg-config` and Fcitx 5.1.12+ development

@@ -103,6 +103,19 @@ cd kotovox-0.1.0-linux-x86_64
 - **只装打字，约 101 MiB。** `./install.sh` 安装中英混输、Evil-1 和雾凇拼音词典。
 - **加上听写，共约 273 MiB。** `./install.sh --voice` 同时安装 X-ASR。两种体积都不含个人数据。
 
+### Arch Linux 软件包
+
+想让 pacman 管理 Kotovox（打字和听写都包含），可以自己打包：
+
+```sh
+sudo pacman -S --needed git base-devel
+git clone --depth 1 https://github.com/rexllz/kotovox.git
+cd kotovox/packaging/arch
+makepkg -si
+```
+
+[打包配方](packaging/arch/PKGBUILD)会以当前用户编译已发布的版本、跑一遍测试，安装时才要求输入密码。过程中会下载约 230 MB 的模型和词典。以前用过 `./install.sh` 的话，先运行 `./install.sh --uninstall`，因为用户目录里的那份会优先使用。装好后从上面的第 1 步继续，并把 `~/.local/bin/kotovox` 换成 `kotovox`。卸载时先从输入法组移除 Kotovox，再运行 `sudo pacman -R kotovox`。
+
 ### 从源码编译
 
 需要 Git、Rust 1.90+、C++20 编译器、`pkg-config` 和 Fcitx 5.1.12+ 开发文件。听写还需要 Rust 1.94+ 和 ALSA 开发文件。如果系统自带的 Rust 版本太旧，请从 [rustup.rs](https://rustup.rs) 安装。
