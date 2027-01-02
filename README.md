@@ -222,7 +222,7 @@ Kotovox builds on work by others:
   typing decoder are ported from Nuiro.
 - [Rime Ice](https://github.com/iDvel/rime-ice) dictionaries and [Fcitx 5](https://github.com/fcitx/fcitx5).
 - For dictation, [X-ASR](https://github.com/Gilgamesh-J/X-ASR) in the
-  [k2-fsa](https://github.com/k2-fsa/sherpa-onnx) export, run by [rten](https://github.com/robertknight/rten).
+  [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) export by k2-fsa, run by [rten](https://github.com/robertknight/rten).
 
 ## License
 

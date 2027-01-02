@@ -170,7 +170,7 @@ Kotovox 用到了这些项目：
 
 - tsubaki39 的 [Fcitx5 Nuiro](https://github.com/tsubaki39/fcitx5-nuiro) 和 [Evil-1](https://huggingface.co/tsubaki39/Evil-1) 模型，部分打字解码代码移植自 Nuiro。
 - [雾凇拼音](https://github.com/iDvel/rime-ice)词库和 [Fcitx 5](https://github.com/fcitx/fcitx5)。
-- 听写用 [X-ASR](https://github.com/Gilgamesh-J/X-ASR) 模型（[k2-fsa](https://github.com/k2-fsa/sherpa-onnx) 导出），由 [rten](https://github.com/robertknight/rten) 运行。
+- 听写用 [X-ASR](https://github.com/Gilgamesh-J/X-ASR) 模型（k2-fsa 的 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 导出），由 [rten](https://github.com/robertknight/rten) 运行。
 
 ## 许可证
 
